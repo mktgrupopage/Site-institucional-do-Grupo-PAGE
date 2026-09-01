@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAGE Eventos — bilheteria, acesso e consumo num sistema só | Grupo PAGE</title><!-- prod-eventos v4 -->
+<meta name="description" content="Plataforma completa para eventos: venda de ingressos, check-in por QR Code, consumo cashless, estacionamento e relatórios ao vivo. Taxa a partir de 8% e repasse no Pix na hora.">
+<meta name="author" content="Grupo PAGE">
+<meta property="og:title" content="Grupo PAGE — O sistema operacional das cidades">
+<meta property="og:description" content="Tecnologia integrada para eventos, serviços, mobilidade e gestão urbana. Feita no Brasil, para o Brasil inteiro.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#060A13">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+ /* base neutra derivada do Azul Page #080B3A (manual de marca) */
+ --bg:#05071E;--bg2:#090C2E;--pan:#0E1138;--linha:rgba(170,178,226,.14);
+ --tx:#F7F7F7;--tx2:#A6ADD6;--tx3:#646C9C;
+ --teal:#AEB6E8;--viol:#8B7FE8;
+ /* cores oficiais das submarcas (manual de marca) */
+ --move:#F0C32D;--evt:#1ED760;--srv:#15A1D1;--city:#4837BF;--cityT:#8B7FE8;
+ --azulpage:#080B3A;
+ --disp:'Kumbh Sans',system-ui,sans-serif;--body:'Nunito Sans',system-ui,sans-serif;
+ /* assinatura do guarda-chuva: as quatro submarcas */
+ --grad:linear-gradient(96deg,#F7F7F7 0%,#AEB6E8 55%,#8B7FE8 100%);
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--body);background:var(--bg);color:var(--tx);line-height:1.6;overflow-x:hidden}
+::selection{background:var(--teal);color:#04231e}
+img,svg{max-width:100%;display:block}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.03em;line-height:1.06;font-weight:700}
+.gtx{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec{padding:96px 0;position:relative;scroll-margin-top:88px}
+.olho{font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:14px}
+.lead{font-size:clamp(15.5px,1.9vw,18px);color:var(--tx2);max-width:60ch;margin-top:16px}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.3,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* ---------- header ---------- */
+.hdr{position:fixed;inset:0 0 auto;z-index:90;height:72px;display:flex;align-items:center;transition:.3s}
+.hdr.on{background:rgba(6,10,19,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--linha)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.marca{font-family:var(--disp);font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--tx);text-decoration:none;display:flex;align-items:center;gap:10px}
+.marca i{width:34px;height:34px;border-radius:9px;background:var(--grad);display:grid;place-items:center;
+ font-style:normal;font-size:15px;font-weight:800;color:#04141f}
+.nav{display:none;align-items:center;gap:30px}
+.nav>a,.drop>button{font-size:14.5px;font-weight:500;color:var(--tx2);text-decoration:none;background:none;border:0;
+ cursor:pointer;font-family:var(--body);display:inline-flex;align-items:center;gap:6px;padding:8px 0;transition:.2s}
+.nav>a:hover,.drop>button:hover{color:var(--tx)}
+.drop{position:relative}
+.drop svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.4;transition:.25s}
+.drop.open svg{transform:rotate(180deg)}
+.menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(8px);width:420px;
+ background:var(--bg2);border:1px solid var(--linha);border-radius:16px;padding:10px;
+ box-shadow:0 30px 80px -20px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:.25s}
+.drop.open .menu{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.menu a{display:flex;gap:14px;align-items:flex-start;padding:13px 14px;border-radius:11px;text-decoration:none;transition:.18s}
+.menu a:hover{background:var(--pan)}
+.menu i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font-style:normal}
+.menu i svg{width:19px;height:19px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.menu b{display:block;font-size:14.5px;color:var(--tx);font-weight:600}
+.menu span{font-size:12.5px;color:var(--tx3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:15px;
+ padding:13px 26px;border-radius:999px;text-decoration:none;cursor:pointer;border:1px solid transparent;
+ transition:.25s;font-family:var(--body);white-space:nowrap}
+.btn-p{background:var(--grad);color:#051018}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 14px 44px -12px rgba(247,247,247,.45)}
+.btn-o{border-color:var(--linha);color:var(--tx)}
+.btn-o:hover{border-color:var(--teal);color:var(--teal)}
+.hdr .btn{padding:10px 20px;font-size:13.5px}
+.burg{display:grid;gap:5px;background:none;border:0;cursor:pointer;padding:8px}
+.burg span{width:22px;height:2px;background:var(--tx);border-radius:2px}
+@media(min-width:960px){.nav{display:flex}.burg{display:none}}
+.mnav{position:fixed;inset:72px 0 auto;z-index:89;background:rgba(6,10,19,.98);border-bottom:1px solid var(--linha);
+ padding:18px 24px 26px;display:none}
+.mnav.open{display:block}
+.mnav a{display:block;padding:13px 4px;color:var(--tx);text-decoration:none;font-size:16px;border-bottom:1px solid var(--linha)}
+.mnav .sub{color:var(--tx2);font-size:14.5px;padding-left:18px}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;align-items:center;padding:130px 0 80px;position:relative;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none}
+.b1{width:640px;height:640px;right:-180px;top:-160px;background:radial-gradient(circle,rgba(72,55,191,.4),transparent 65%)}
+.b2{width:520px;height:520px;left:-160px;bottom:-140px;background:radial-gradient(circle,rgba(30,215,96,.16),transparent 65%)}
+.grade{position:absolute;inset:0;pointer-events:none;opacity:.45;
+ background-image:linear-gradient(rgba(148,163,196,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,196,.05) 1px,transparent 1px);
+ background-size:64px 64px;mask-image:radial-gradient(ellipse 90% 80% at 50% 30%,#000 40%,transparent 100%)}
+.hero .wrap{display:grid;gap:56px;position:relative}
+.hero .selo{display:inline-flex;align-items:center;gap:9px;width:fit-content;border:1px solid var(--linha);
+ border-radius:999px;padding:7px 16px;font-size:12.5px;color:var(--tx2);background:rgba(14,21,36,.6)}
+.hero .selo i{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(40px,6.6vw,76px);max-width:13ch}
+.hero .sub{font-size:clamp(16px,2vw,19.5px);color:var(--tx2);max-width:56ch;margin-top:22px}
+.hero .sub b{color:var(--tx);font-weight:600}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.tick{margin-top:44px;font-size:13.5px;color:var(--tx3)}
+.tick b{font-family:var(--disp);font-size:17px;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.tick em{font-style:normal;color:var(--teal)}
+/* mock apps flutuando */
+.palco{position:relative;min-height:420px;perspective:1200px}
+.app{position:absolute;background:linear-gradient(160deg,#111A2E,#0B1322);border:1px solid rgba(148,163,196,.18);
+ border-radius:18px;padding:18px;width:250px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8);will-change:transform}
+.app .bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.app .dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.app .dot svg{width:14px;height:14px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app .t{font-size:12px;font-weight:700;letter-spacing:.06em}
+.app .lin{height:9px;border-radius:5px;background:rgba(148,163,196,.14);margin-bottom:8px}
+.app .num{font-family:var(--disp);font-size:23px;font-weight:700;margin:6px 0 2px}
+.app .leg{font-size:11px;color:var(--tx3)}
+.app .pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:99px;padding:4px 10px;margin-top:10px}
+.a1{top:6%;left:4%;transform:rotate(-5deg)}
+.a2{top:34%;right:2%;transform:rotate(4deg)}
+.a3{bottom:0;left:22%;transform:rotate(2deg)}
+@media(max-width:959px){.palco{min-height:520px}.a1{left:0}.a2{right:0}.a3{left:8%}}
+@media(min-width:960px){.hero .wrap{grid-template-columns:1.05fr .95fr;align-items:center}}
+
+/* ---------- prova ---------- */
+.prova{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);background:var(--bg2);padding:26px 0;overflow:hidden}
+.prova p{text-align:center;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--tx3);margin-bottom:18px}
+.fita{display:flex;width:max-content;animation:fita 36s linear infinite}
+.fita span{font-family:var(--disp);font-weight:700;font-size:15.5px;color:var(--tx2);padding:0 34px;white-space:nowrap;opacity:.8}
+@keyframes fita{to{transform:translateX(-50%)}}
+.prova:hover .fita{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.fita{animation:none}}
+
+/* ---------- produtos ---------- */
+.prods{display:grid;gap:20px;margin-top:48px}
+@media(min-width:820px){.prods{grid-template-columns:1fr 1fr}}
+.prod{position:relative;border:1px solid var(--linha);border-radius:20px;background:var(--bg2);padding:34px;
+ overflow:hidden;transition:.35s;display:block;text-decoration:none;color:var(--tx)}
+.prod:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--cor) 55%,transparent)}
+.prod .halo{position:absolute;width:340px;height:340px;border-radius:50%;right:-120px;top:-120px;
+ background:radial-gradient(circle,color-mix(in srgb,var(--cor) 22%,transparent),transparent 65%);transition:.35s;opacity:.6}
+.prod:hover .halo{opacity:1}
+.prod .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:20px;
+ background:color-mix(in srgb,var(--cor) 16%,transparent);color:var(--cor)}
+.prod .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.prod h3{font-size:23px;color:var(--cor)}
+.prod .cat{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin-top:4px}
+.prod p{font-size:15px;color:var(--tx2);margin-top:14px;position:relative}
+.prod .mais{display:inline-flex;align-items:center;gap:7px;margin-top:20px;font-size:14px;font-weight:600;color:var(--cor)}
+.prod .mais svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;transition:.25s}
+.prod:hover .mais svg{transform:translateX(4px)}
+
+/* ---------- ecossistema ---------- */
+.eco{background:var(--bg2);border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.eco-g{position:relative;max-width:760px;margin:56px auto 0;aspect-ratio:16/10}
+.eco-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
+ background:var(--grad);border-radius:18px;padding:18px 30px;font-family:var(--disp);font-weight:800;
+ font-size:22px;color:#051018;box-shadow:0 24px 60px -18px rgba(247,247,247,.4)}
+.eco-n{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px}
+.eco-n i{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--pan);
+ border:1px solid var(--linha)}
+.eco-n i svg{width:26px;height:26px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.eco-n b{font-size:12px;letter-spacing:.12em}
+.e1{left:2%;top:0}.e2{right:2%;top:0}.e3{left:2%;bottom:0}.e4{right:2%;bottom:0}
+.eco-l{position:absolute;inset:0}
+.eco-l line{stroke:url(#ge);stroke-width:1.4;stroke-dasharray:6 7;animation:tra 1.4s linear infinite}
+@keyframes tra{to{stroke-dashoffset:-13}}
+@media(prefers-reduced-motion:reduce){.eco-l line{animation:none}}
+
+/* ---------- números ---------- */
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:48px}
+@media(min-width:820px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{border:1px solid var(--linha);border-radius:18px;background:var(--bg2);padding:30px 22px;text-align:center}
+.num b{font-family:var(--disp);font-size:clamp(30px,4.4vw,46px);font-weight:800;display:block;
+ background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.num span{font-size:13.5px;color:var(--tx2);display:block;margin-top:8px}
+
+/* ---------- públicos ---------- */
+.pubs{display:grid;gap:18px;margin-top:48px}
+@media(min-width:820px){.pubs{grid-template-columns:repeat(4,1fr)}}
+.pub{border:1px solid var(--linha);border-radius:18px;background:var(--bg2);padding:28px;transition:.3s;text-decoration:none;color:var(--tx);display:block}
+.pub:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--cor) 55%,transparent)}
+.pub .tr{width:38px;height:4px;border-radius:99px;background:var(--cor);margin-bottom:20px}
+.pub h3{font-size:18.5px}
+.pub p{font-size:14px;color:var(--tx2);margin-top:10px}
+.pub .mais{font-size:13.5px;font-weight:600;color:var(--cor);margin-top:16px;display:inline-block}
+
+/* ---------- quem somos ---------- */
+.sobre .grid{display:grid;gap:40px;margin-top:8px}
+@media(min-width:900px){.sobre .grid{grid-template-columns:1.1fr .9fr;align-items:center}}
+.sobre h2{font-size:clamp(30px,4.6vw,52px)}
+.sobre .txt p{color:var(--tx2);font-size:16px;margin-top:18px}
+.sobre .txt p b{color:var(--tx)}
+.card-hq{border:1px solid var(--linha);border-radius:20px;background:linear-gradient(160deg,#101a2e,#0a1120);padding:34px;position:relative;overflow:hidden}
+.card-hq .blob3{position:absolute;width:300px;height:300px;right:-100px;bottom:-120px;border-radius:50%;
+ background:radial-gradient(circle,rgba(30,215,96,.12),transparent 65%);filter:blur(30px)}
+.card-hq .rot{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal)}
+.card-hq h3{font-size:24px;margin-top:12px}
+.card-hq p{color:var(--tx2);font-size:14.5px;margin-top:12px;position:relative}
+.card-hq .fila{display:flex;gap:26px;margin-top:24px;flex-wrap:wrap}
+.card-hq .fila div b{font-family:var(--disp);font-size:22px;display:block}
+.card-hq .fila div span{font-size:12px;color:var(--tx3)}
+
+/* ---------- parceiro ---------- */
+.parc{background:var(--bg2);border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.trilhos{display:grid;gap:16px;margin-top:44px}
+@media(min-width:820px){.trilhos{grid-template-columns:1fr 1fr}}
+.trilho{display:flex;align-items:center;gap:18px;border:1px solid var(--linha);border-radius:16px;
+ background:var(--bg);padding:22px;text-decoration:none;color:var(--tx);transition:.25s}
+.trilho:hover{border-color:var(--teal);transform:translateX(4px)}
+.trilho i{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;
+ background:color-mix(in srgb,var(--cor) 16%,transparent);color:var(--cor)}
+.trilho i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.trilho b{display:block;font-size:15.5px}
+.trilho span{font-size:13px;color:var(--tx2)}
+.trilho .seta{margin-left:auto;color:var(--tx3)}
+
+/* ---------- contato/final ---------- */
+.fim{text-align:center;padding:110px 0}
+.fim h2{font-size:clamp(32px,5.4vw,60px);max-width:18ch;margin:0 auto}
+.fim .lead{margin-inline:auto}
+.fim .ctas{justify-content:center}
+.ft{border-top:1px solid var(--linha);padding:56px 0 34px;font-size:14px;color:var(--tx2)}
+.ft .grid{display:grid;gap:36px}
+@media(min-width:900px){.ft .grid{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+.ft h4{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--tx);margin-bottom:14px}
+.ft a{display:block;color:var(--tx2);text-decoration:none;padding:4px 0;transition:.2s}
+.ft a:hover{color:var(--teal)}
+.ft .base{margin-top:40px;padding-top:24px;border-top:1px solid var(--linha);font-size:12px;color:var(--tx3);
+ display:grid;gap:6px}
+
+/* ===== V2 · camada de engenharia ===== */
+#net{position:absolute;inset:0;pointer-events:none;opacity:.55}
+/* dobra engenharia */
+.eng{position:relative;overflow:hidden}
+.eng .grid{display:grid;gap:44px;margin-top:8px}
+@media(min-width:960px){.eng .grid{grid-template-columns:1fr 1.05fr;align-items:center}}
+.mani{font-family:var(--disp);font-size:clamp(26px,3.8vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.mani .w{display:inline-block;opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.3,1)}
+.mani.in .w{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.mani .w{opacity:1;transform:none;transition:none}}
+.caps{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.cap{font-size:12.5px;font-weight:600;color:var(--tx2);border:1px solid var(--linha);border-radius:999px;
+ padding:8px 15px;background:rgba(14,21,36,.5);display:inline-flex;align-items:center;gap:8px;transition:.25s}
+.cap:hover{border-color:var(--teal);color:var(--tx)}
+.cap i{width:7px;height:7px;border-radius:50%;background:var(--grad);display:block}
+/* terminal */
+.term{background:#070C16;border:1px solid rgba(148,163,196,.2);border-radius:16px;overflow:hidden;
+ box-shadow:0 40px 100px -30px rgba(0,0,0,.85);font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.term .top{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid rgba(148,163,196,.14);background:#0A101D}
+.term .top s{width:11px;height:11px;border-radius:50%;display:block;text-decoration:none}
+.term .top .tit{margin-left:8px;font-size:11.5px;color:var(--tx3);letter-spacing:.06em}
+.term .body{padding:20px 18px;font-size:12.8px;line-height:1.9;min-height:285px;color:#B9C4DA}
+.term .lnn{display:block;white-space:pre-wrap;word-break:break-word}
+.term .p{color:var(--teal)}
+.term .ok{color:var(--evt)}
+.term .cm{color:#5D6980}
+.term .hi{color:var(--viol)}
+.term .mv{color:var(--move)}
+.term .cur{display:inline-block;width:8px;height:15px;background:var(--teal);vertical-align:-2px;animation:cur 1s steps(1) infinite}
+@keyframes cur{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.term .cur{animation:none}}
+/* faixa de commits */
+.commits{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);background:var(--bg2);
+ padding:16px 0;overflow:hidden;margin-top:72px}
+.commits .fita2{display:flex;width:max-content;animation:fita 44s linear infinite}
+.commits span{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;color:var(--tx3);
+ padding:0 30px;white-space:nowrap}
+.commits b{color:var(--teal);font-weight:600}
+.commits:hover .fita2{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.commits .fita2{animation:none}}
+/* pulsos do ecossistema */
+.eco-l circle{fill:url(#ge)}
+
+
+/* ===== V2-02 ===== */
+/* 4 cards no palco */
+.palco{min-height:470px}
+.a1{top:0;left:2%;transform:rotate(-5deg)}
+.a2{top:6%;right:0;transform:rotate(4deg)}
+.a3{bottom:5%;left:0;transform:rotate(2deg)}
+.a4{bottom:0;right:5%;transform:rotate(-3deg)}
+@media(max-width:959px){.palco{min-height:640px}.a1{left:0}.a2{right:0}.a3{left:4%;bottom:8%}.a4{right:0;bottom:0}}
+/* seleção por hover */
+.app{transition:opacity .3s ease,box-shadow .3s ease,border-color .3s ease}
+.palco:has(.app:hover) .app:not(:hover){opacity:.45;filter:saturate(.6)}
+.app:hover{opacity:1;z-index:6;border-color:color-mix(in srgb,var(--cor,#AEB6E8) 75%,transparent);
+ box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cor,#AEB6E8) 55%,transparent),
+  0 46px 100px -30px rgba(0,0,0,.85),
+  0 0 54px -8px color-mix(in srgb,var(--cor,#AEB6E8) 55%,transparent)}
+/* cursor tecnológico */
+.cdot,.cring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;
+ transform:translate(-50%,-50%);will-change:transform}
+.cdot{width:7px;height:7px;background:var(--teal);box-shadow:0 0 10px rgba(247,247,247,.8)}
+.cring{width:34px;height:34px;border:1.5px solid rgba(247,247,247,.45);
+ box-shadow:0 0 18px -6px rgba(109,94,232,.8),inset 0 0 12px -6px rgba(109,94,232,.55);
+ transition:width .25s,height .25s,border-color .25s,background .25s}
+.cring.grow{width:60px;height:60px;border-color:var(--viol);background:rgba(109,94,232,.08)}
+@media(hover:none),(prefers-reduced-motion:reduce){.cdot,.cring{display:none}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){body,a,button{cursor:none}}
+/* faixa de prova em destaque */
+.prova{padding:34px 0;background:linear-gradient(180deg,var(--bg2),rgba(14,21,36,.9))}
+.prova p{font-size:12px;color:var(--tx2);margin-bottom:22px}
+.fita span{font-family:var(--disp);font-weight:700;font-size:clamp(17px,2.1vw,22px);color:var(--tx);
+ opacity:1;padding:0 30px;display:inline-flex;align-items:center;gap:14px}
+.fita i{width:9px;height:9px;border-radius:50%;background:var(--cor,var(--teal));display:inline-block;
+ box-shadow:0 0 12px color-mix(in srgb,var(--cor,var(--teal)) 80%,transparent);font-style:normal}
+.fita em{font-style:normal;color:var(--cor,var(--teal))}
+
+
+/* ===== V2-03 · mini-dashboards nos cards ===== */
+.app{width:262px}
+.app .num{font-size:26px}
+.app .sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+ border-top:1px solid rgba(148,163,196,.13);margin-top:13px;padding-top:11px;font-size:11.5px;color:var(--tx3)}
+.app .sub b{color:var(--tx);font-size:12.5px;font-variant-numeric:tabular-nums;font-weight:600}
+.app .tnd{font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.app .tnd.up{color:var(--evt)}
+.app .tnd.dn{color:#F26D6D}
+.app .tnd.ok{color:var(--evt)}
+
+
+/* ===== V2-04 · identidade oficial ===== */
+.marca svg{height:44px;width:auto;display:block}
+.ft .marca svg{height:52px}
+.eco-c{background:var(--azulpage);border:1px solid rgba(247,247,247,.14);
+ box-shadow:0 24px 60px -18px rgba(8,11,58,.9)}
+.eco-c svg{height:52px;width:auto}
+.prod .lmk{margin-bottom:6px}
+.prod .lmk svg{height:72px;width:auto;max-width:100%}
+.btn-p{color:#080B3A}
+.term .p{color:#1ED760}
+.cdot{background:#F7F7F7;box-shadow:0 0 10px rgba(247,247,247,.8)}
+.cring{border-color:rgba(247,247,247,.45);
+ box-shadow:0 0 18px -6px rgba(139,127,232,.7),inset 0 0 12px -6px rgba(139,127,232,.5)}
+.cring.grow{border-color:#F7F7F7;background:rgba(247,247,247,.06)}
+
+
+/* ===== V2-05 ===== */
+/* nós do ecossistema com a logo real */
+.eco-n .eco-lk{background:var(--bg2);border:1px solid var(--linha);border-radius:14px;
+ padding:13px 18px;transition:.3s;box-shadow:0 18px 44px -18px rgba(0,0,0,.6)}
+.eco-n .eco-lk:hover{transform:translateY(-4px);
+ border-color:color-mix(in srgb,var(--cor,#AEB6E8) 60%,transparent);
+ box-shadow:0 0 34px -8px color-mix(in srgb,var(--cor,#AEB6E8) 45%,transparent)}
+.eco-n .eco-lk svg{height:30px;width:auto;display:block}
+@media(max-width:700px){.eco-n .eco-lk svg{height:20px}.eco-n .eco-lk{padding:9px 12px}}
+/* botão primário: sólido neutro + varredura de luz + micro-interações */
+.btn-p{position:relative;overflow:hidden;background:#F7F7F7;color:#080B3A;
+ transition:transform .25s,box-shadow .25s,letter-spacing .25s}
+.btn-p::after{content:"";position:absolute;top:-4px;bottom:-4px;width:38%;left:-60%;
+ background:linear-gradient(100deg,transparent,rgba(8,11,58,.16),transparent);
+ transform:skewX(-18deg);animation:sheen 4.2s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+@keyframes sheen{0%{left:-60%}42%{left:130%}100%{left:130%}}
+.btn-p:hover{letter-spacing:.035em;transform:translateY(-2px);
+ box-shadow:0 16px 44px -12px rgba(139,127,232,.55),0 0 0 1px rgba(139,127,232,.35)}
+.btn-o{position:relative}
+.btn-o:hover{letter-spacing:.03em}
+@media(prefers-reduced-motion:reduce){.btn-p::after{animation:none}}
+
+
+/* ===== V2-06 ===== */
+.eco-n .eco-lk svg{height:48px}
+.eco-n .eco-lk{padding:16px 22px}
+@media(max-width:700px){.eco-n .eco-lk svg{height:26px}.eco-n .eco-lk{padding:10px 14px}}
+.app .bar .lgo svg{height:26px;width:auto;display:block}
+.app .bar{margin-bottom:16px}
+
+
+/* ===== V2-07 · logos maiores e centralizadas nos cards ===== */
+/* cards do hero */
+.app .bar{justify-content:center;margin-bottom:18px}
+.app .bar .lgo svg{height:46px}
+.app{width:274px}
+/* cards de produto */
+.prod .lmk{display:flex;justify-content:center;margin:4px 0 14px}
+.prod .lmk svg{height:96px}
+.prod .cat{text-align:center}
+
+
+/* ===== WORDPRESS / ELEMENTOR · quebra do container =====
+   O widget HTML do Elementor vive dentro de um container com max-width (1140px
+   no tema Hello). Este bloco faz o site ocupar a largura total da tela,
+   independente da configuração do container. Não afeta o arquivo fora do WP. */
+main#top{width:100vw;position:relative;left:50%;margin-left:-50vw}
+html,body{overflow-x:hidden}
+.e-con-inner,.e-con{max-width:100% !important}
+.elementor-section .elementor-container{max-width:100% !important}
+.elementor-widget-container,.elementor-widget{width:100% !important}
+#content,.site-main,.entry-content{max-width:none !important;padding:0 !important;margin:0 !important}
+
+
+/* ===== V2-09 · robustez mobile ===== */
+.fita,.commits .fita2{will-change:transform;transform:translateZ(0);
+ backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+
+/* ===== página de produto · PAGE Eventos ===== */
+.pv-hero{--cor:var(--evt)}
+.pv-hero .lmk-g svg{height:64px;width:auto;margin-bottom:26px}
+.mods3{display:grid;gap:18px;margin-top:48px}
+@media(min-width:820px){.mods3{grid-template-columns:repeat(3,1fr)}}
+.comp{display:grid;gap:18px;margin-top:48px}
+@media(min-width:820px){.comp{grid-template-columns:repeat(3,1fr)}}
+.cp{border:1px solid var(--linha);border-radius:18px;background:var(--bg2);padding:28px}
+.cp .rot{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--tx3);display:block;margin-bottom:14px}
+.cp .eles{font-size:15px;color:var(--tx3);text-decoration:line-through}
+.cp .nos{font-family:var(--disp);font-size:clamp(22px,3vw,30px);font-weight:700;color:var(--evt);display:block;margin-top:4px}
+.cp p{font-size:13.5px;color:var(--tx2);margin-top:12px}
+.evgrid{display:grid;gap:14px;margin-top:48px}
+@media(min-width:700px){.evgrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.evgrid{grid-template-columns:repeat(3,1fr)}}
+.evi{border:1px solid var(--linha);border-radius:14px;background:var(--bg2);padding:20px 22px;transition:.25s}
+.evi:hover{transform:translateY(-3px);border-color:rgba(30,215,96,.5)}
+.evi b{font-family:var(--disp);font-size:15.5px;display:block}
+.evi span{font-size:12px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase}
+.painel-ev{max-width:340px}
+
+
+/* ===== destaques do hero (grade própria, não quebra) ===== */
+.destaques{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:38px;max-width:560px}
+@media(min-width:620px){.destaques{grid-template-columns:repeat(4,1fr)}}
+.dq{border:1px solid var(--linha);border-radius:14px;background:rgba(9,12,46,.55);
+ padding:16px 14px;text-align:center;transition:.25s}
+.dq:hover{border-color:rgba(30,215,96,.55);transform:translateY(-3px)}
+.dq b{display:block;font-family:var(--disp);font-weight:800;font-size:clamp(22px,3.4vw,30px);
+ color:var(--evt);line-height:1;letter-spacing:-.02em}
+.dq span{display:block;margin-top:8px;font-size:11.5px;line-height:1.35;color:var(--tx2)}
+/* dores */
+.dores{display:grid;gap:16px;margin-top:44px}
+@media(min-width:820px){.dores{grid-template-columns:repeat(3,1fr)}}
+.dor{border:1px solid rgba(242,109,109,.28);border-radius:18px;background:rgba(242,109,109,.05);padding:26px}
+.dor .n{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.14em;color:#F26D6D;display:block;margin-bottom:12px}
+.dor h3{font-size:18px}
+.dor p{font-size:14px;color:var(--tx2);margin-top:10px}
+/* casos */
+.casos{display:grid;gap:18px;margin-top:44px}
+@media(min-width:900px){.casos{grid-template-columns:repeat(3,1fr)}}
+.caso{border:1px solid var(--linha);border-radius:18px;background:var(--bg2);padding:26px;transition:.3s}
+.caso:hover{transform:translateY(-4px);border-color:rgba(30,215,96,.45)}
+.caso .tit{font-family:var(--disp);font-weight:700;font-size:17px}
+.caso .meta{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin-top:4px;display:block}
+.caso dl{margin-top:18px;border-top:1px solid var(--linha);padding-top:14px}
+.caso dt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin-top:12px}
+.caso dt:first-child{margin-top:0}
+.caso dd{font-size:13.5px;color:var(--tx2);margin:3px 0 0}
+.caso .res dd{color:var(--evt);font-weight:600}
+/* depoimentos */
+.deps{display:grid;gap:18px;margin-top:44px}
+@media(min-width:900px){.deps{grid-template-columns:repeat(3,1fr)}}
+.dep{border:1px solid var(--linha);border-radius:18px;background:var(--bg2);padding:28px;display:flex;flex-direction:column}
+.dep .asp{font-family:var(--disp);font-size:40px;line-height:.6;color:var(--evt);opacity:.5}
+.dep p{font-size:14.5px;color:var(--tx);margin:14px 0 auto;line-height:1.65}
+.dep .quem{margin-top:20px;padding-top:16px;border-top:1px solid var(--linha)}
+.dep .quem b{display:block;font-family:var(--disp);font-size:14.5px}
+.dep .quem span{font-size:12.5px;color:var(--tx3)}
+/* tabela comparativa */
+.tabx{margin-top:44px;border:1px solid var(--linha);border-radius:18px;overflow:hidden;background:var(--bg2)}
+.tabx table{width:100%;border-collapse:collapse}
+.tabx th,.tabx td{padding:15px 18px;text-align:left;font-size:14px;border-bottom:1px solid var(--linha)}
+.tabx thead th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);background:rgba(14,17,56,.6)}
+.tabx thead th:last-child{color:var(--evt)}
+.tabx tbody tr:last-child td{border-bottom:0}
+.tabx td:first-child{font-weight:600;color:var(--tx)}
+.tabx td:nth-child(2){color:var(--tx3)}
+.tabx td:last-child{color:var(--evt);font-weight:600}
+.tabx tbody tr:hover{background:rgba(30,215,96,.04)}
+@media(max-width:700px){.tabx th,.tabx td{padding:12px 12px;font-size:13px}}
+/* passos */
+.passos{display:grid;gap:16px;margin-top:44px}
+@media(min-width:820px){.passos{grid-template-columns:repeat(3,1fr)}}
+.passo{border:1px solid var(--linha);border-radius:18px;background:var(--bg2);padding:26px;position:relative}
+.passo .num2{font-family:var(--disp);font-size:44px;font-weight:800;color:rgba(30,215,96,.18);line-height:1}
+.passo h3{font-size:17px;margin-top:6px}
+.passo p{font-size:13.5px;color:var(--tx2);margin-top:8px}
+.passo .t{display:inline-block;margin-top:14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+ color:var(--evt);border:1px solid rgba(30,215,96,.4);border-radius:99px;padding:4px 10px}
+/* faq */
+.faq2{margin-top:44px;border-top:1px solid var(--linha)}
+.faq2 .q{border-bottom:1px solid var(--linha)}
+.faq2 .q button{width:100%;text-align:left;background:none;border:0;padding:20px 44px 20px 0;
+ font-family:var(--disp);font-weight:700;font-size:16.5px;color:var(--tx);cursor:pointer;position:relative;line-height:1.35}
+.faq2 .q button:after{content:"+";position:absolute;right:8px;top:16px;font-size:24px;color:var(--evt);
+ font-weight:400;transition:.25s;line-height:1}
+.faq2 .q.open button:after{transform:rotate(45deg)}
+.faq2 .q .a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.faq2 .q .a p{font-size:14.5px;color:var(--tx2);padding:0 44px 22px 0}
+
+
+/* ===== vitrine de cartazes ===== */
+.vitrine{overflow:hidden;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.vitrine+.vitrine{margin-top:16px}
+.vt-in{display:flex;gap:16px;width:max-content;animation:vt 64s linear infinite}
+.vitrine.rev .vt-in{animation-direction:reverse;animation-duration:76s}
+.vitrine:hover .vt-in{animation-play-state:paused}
+@keyframes vt{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.vt-in{animation:none}}
+.vt-in figure{margin:0;width:186px;flex:none;border-radius:12px;overflow:hidden;position:relative;
+ border:1px solid var(--linha);background:var(--bg2);transition:.3s}
+.vt-in figure:hover{transform:translateY(-5px) scale(1.02);border-color:rgba(30,215,96,.6);
+ box-shadow:0 22px 50px -18px rgba(0,0,0,.8)}
+.vt-in img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.vt-in figcaption{position:absolute;inset:auto 0 0;padding:22px 10px 9px;font-size:10.5px;line-height:1.3;
+ color:#fff;background:linear-gradient(transparent,rgba(5,7,30,.94));opacity:0;transition:.3s}
+.vt-in figure:hover figcaption{opacity:1}
+@media(max-width:700px){.vt-in figure{width:132px}}
+/* ===== módulos com checklist ===== */
+.mods6{display:grid;gap:18px;margin-top:46px}
+@media(min-width:760px){.mods6{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1060px){.mods6{grid-template-columns:repeat(3,1fr)}}
+.m6{border:1px solid var(--linha);border-radius:18px;background:var(--bg2);padding:28px;transition:.3s;display:flex;flex-direction:column}
+.m6:hover{transform:translateY(-5px);border-color:rgba(30,215,96,.5);box-shadow:0 0 40px -14px rgba(30,215,96,.3)}
+.m6 .ic6{width:44px;height:44px;border-radius:12px;background:rgba(30,215,96,.13);display:grid;place-items:center;margin-bottom:18px}
+.m6 .ic6 svg{width:21px;height:21px;stroke:var(--evt);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.m6 h3{font-size:18px}
+.m6>p{font-size:14px;color:var(--tx2);margin-top:9px}
+.m6 ul{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--linha)}
+.m6 li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--tx2);padding:5px 0}
+.m6 li:before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;
+ background:rgba(30,215,96,.16);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231ED760' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+ background-size:11px;background-repeat:no-repeat;background-position:center}
+/* ===== onboarding com abas ===== */
+.abas{display:inline-flex;gap:4px;margin-top:26px;padding:5px;border:1px solid var(--linha);border-radius:999px;background:var(--bg2)}
+.abas button{font-family:var(--body);font-size:13.5px;font-weight:600;color:var(--tx2);background:none;border:0;
+ padding:10px 20px;border-radius:999px;cursor:pointer;transition:.25s}
+.abas button.on{background:var(--evt);color:#05210f}
+.trilha{display:none}
+.trilha.on{display:grid}
+/* ===== presença ===== */
+.pres{display:grid;gap:34px;margin-top:46px;align-items:center}
+@media(min-width:900px){.pres{grid-template-columns:.85fr 1.15fr}}
+.mapa{position:relative;border:1px solid var(--linha);border-radius:20px;background:var(--bg2);padding:26px;overflow:hidden}
+.mapa svg{width:100%;height:auto;display:block}
+.mapa .uf{fill:rgba(174,182,232,.08);stroke:rgba(174,182,232,.18);stroke-width:.8}
+.mapa .uf.on{fill:rgba(30,215,96,.22);stroke:rgba(30,215,96,.75)}
+.mapa .pin{fill:var(--evt)}
+.mapa .pin.grande{r:5}
+.cidades{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+.cid{font-size:12.5px;font-weight:600;color:var(--tx2);border:1px solid var(--linha);border-radius:999px;padding:8px 15px;
+ display:inline-flex;align-items:center;gap:7px;transition:.25s}
+.cid:hover{border-color:rgba(30,215,96,.6);color:var(--tx)}
+.cid i{width:6px;height:6px;border-radius:50%;background:var(--tx3);display:block}
+.cid.base i{background:var(--evt);box-shadow:0 0 10px var(--evt)}
+.cid.base{color:var(--tx);border-color:rgba(30,215,96,.45)}
+
+
+/* ===== calculadora ===== */
+.calc{display:grid;gap:22px;margin-top:46px}
+@media(min-width:960px){.calc{grid-template-columns:.9fr 1.1fr;align-items:start}}
+.calc-p{border:1px solid var(--linha);border-radius:20px;background:var(--bg2);padding:28px}
+.calc-p h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin-bottom:22px}
+.campo{margin-bottom:26px}
+.campo:last-of-type{margin-bottom:4px}
+.campo-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.campo label{font-size:14.5px;font-weight:600;color:var(--tx)}
+.campo output{font-family:var(--disp);font-size:19px;font-weight:700;color:var(--evt);font-variant-numeric:tabular-nums}
+.campo input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;
+ background:rgba(174,182,232,.16);outline:none}
+.campo input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+ background:var(--evt);border:3px solid var(--bg2);box-shadow:0 2px 10px rgba(0,0,0,.5);cursor:pointer}
+.campo input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--evt);
+ border:3px solid var(--bg2);cursor:pointer}
+.campo .lim{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx3);margin-top:7px}
+.res-big{border-radius:20px;padding:28px;margin-bottom:18px;
+ background:linear-gradient(135deg,rgba(30,215,96,.9),rgba(12,120,55,.9));color:#04150a}
+.res-big .rot{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.res-big .big{font-family:var(--disp);font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.03em;
+ line-height:1.05;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.res-big .sub2{font-size:14.5px;opacity:.9}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.cxr{border:1px solid var(--linha);border-radius:16px;padding:18px;background:var(--bg2)}
+.cxr.on{border-color:rgba(30,215,96,.6);background:rgba(30,215,96,.06)}
+.cxr .t{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:12px}
+.cxr.on .t{color:var(--evt)}
+.cxr .l{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--tx2);padding:5px 0}
+.cxr .l b{color:var(--tx);font-variant-numeric:tabular-nums}
+.cxr .l.f{border-top:1px solid var(--linha);margin-top:7px;padding-top:10px;font-size:15px}
+.cxr .l.f b{color:var(--evt)}
+.rep{border:1px solid var(--linha);border-radius:16px;padding:20px;background:var(--bg2)}
+.rep h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin-bottom:14px}
+.barra2{margin-bottom:13px}
+.barra2 .tp{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin-bottom:6px}
+.barra2 .tp b{color:var(--tx);font-variant-numeric:tabular-nums}
+.trilho2{height:11px;border-radius:99px;background:rgba(174,182,232,.14);overflow:hidden}
+.trilho2 i{display:block;height:100%;border-radius:99px;background:var(--evt);width:0;
+ transition:width .5s cubic-bezier(.2,.8,.3,1)}
+.barra2.cz .trilho2 i{background:rgba(174,182,232,.35)}
+.nota-c{font-size:11.5px;color:var(--tx3);line-height:1.6;margin-top:22px;padding-top:18px;border-top:1px solid var(--linha)}
+
+
+/* ===== sistema por dentro (mockups) ===== */
+.telas{display:grid;gap:26px;margin-top:48px}
+@media(min-width:640px){.telas{grid-template-columns:repeat(2,1fr);gap:30px}}
+@media(min-width:1040px){.telas{grid-template-columns:repeat(3,1fr);gap:34px}}
+.tela{text-align:center}
+.tela .moldura{position:relative;display:inline-block;border-radius:26px;padding:0;transition:.35s;
+ filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
+.tela:hover .moldura{transform:translateY(-8px)}
+.tela .moldura:before{content:"";position:absolute;inset:-14px;border-radius:34px;
+ background:radial-gradient(60% 60% at 50% 40%,rgba(30,215,96,.16),transparent 70%);opacity:0;transition:.35s;z-index:-1}
+.tela:hover .moldura:before{opacity:1}
+.tela img{width:100%;max-width:260px;height:auto;display:block;border-radius:22px}
+.tela h3{font-size:17.5px;margin-top:22px}
+.tela p{font-size:13.5px;color:var(--tx2);margin-top:8px;max-width:34ch;margin-inline:auto}
+.aviso-real{display:inline-flex;align-items:center;gap:9px;margin-top:18px;border:1px solid rgba(30,215,96,.35);
+ border-radius:999px;padding:8px 16px;font-size:12.5px;color:var(--tx2);background:rgba(30,215,96,.06)}
+.aviso-real i{width:7px;height:7px;border-radius:50%;background:var(--evt);display:block;
+ box-shadow:0 0 10px var(--evt);flex:none}
+
+
+/* =====================================================================
+   V3 · RITMO DE COR
+   O site é dark. Estas variações quebram a monotonia sem sair da marca:
+   .sec-dor   → tint avermelhado (problema)
+   .sec-luz   → seção clara, branco suave do manual (respiro + destaque das telas)
+   .sec-verde → wash verde profundo (calculadora, o momento do dinheiro)
+   ===================================================================== */
+
+/* --- dores: tint quente --- */
+.sec-dor{background:
+ radial-gradient(80% 60% at 50% 0%,rgba(242,109,109,.08),transparent 70%),
+ linear-gradient(180deg,rgba(242,109,109,.045),transparent 60%),var(--bg)}
+.sec-dor .olho{color:#F26D6D !important}
+
+/* --- seção clara --- */
+.sec-luz{background:#F7F7F7;color:#0B0F2A}
+.sec-luz h2,.sec-luz h3{color:#0B0F2A}
+.sec-luz .lead,.sec-luz p{color:#4A5170}
+.sec-luz .olho{color:#0C7837 !important}
+.sec-luz .aviso-real{border-color:rgba(12,120,55,.3);background:rgba(30,215,96,.1);color:#33405E}
+.sec-luz .aviso-real i{background:#0C7837;box-shadow:0 0 10px rgba(12,120,55,.6)}
+.sec-luz .tela img{border-radius:22px}
+.sec-luz .tela .moldura{filter:drop-shadow(0 26px 46px rgba(11,15,42,.22))}
+.sec-luz .tela .moldura:before{background:radial-gradient(60% 60% at 50% 40%,rgba(12,120,55,.14),transparent 70%)}
+.sec-luz h2 span{color:#0C7837 !important}
+/* emenda suave entre o escuro e o claro */
+.sec-luz:before,.sec-luz:after{content:"";position:absolute;left:0;right:0;height:76px;pointer-events:none}
+.sec-luz:before{top:0;background:linear-gradient(180deg,var(--bg2),transparent)}
+.sec-luz:after{bottom:0;background:linear-gradient(0deg,var(--bg),transparent)}
+
+/* --- wash verde (calculadora) --- */
+.sec-verde{background:
+ radial-gradient(90% 70% at 15% 0%,rgba(30,215,96,.16),transparent 65%),
+ radial-gradient(70% 60% at 90% 100%,rgba(12,120,55,.22),transparent 65%),
+ linear-gradient(160deg,#062017,#05121F 60%,var(--bg))}
+.sec-verde .calc-p,.sec-verde .cxr,.sec-verde .rep{background:rgba(5,12,26,.55);
+ border-color:rgba(30,215,96,.2);backdrop-filter:blur(6px)}
+.sec-verde .nota-c{border-top-color:rgba(30,215,96,.18)}
+
+/* --- faixa de transição fina entre dobras --- */
+.fio{height:1px;background:linear-gradient(90deg,transparent,rgba(30,215,96,.45),transparent);margin:0}
+
+
+/* ===== V4 · hero centralizado (padrão das demais páginas de produto) ===== */
+#hero-ev .wrap{grid-template-columns:1fr !important;justify-items:center;text-align:center}
+#hero-ev .wrap>div{max-width:940px;display:flex;flex-direction:column;align-items:center}
+#hero-ev .selo{margin-left:auto;margin-right:auto}
+#hero-ev .lmk-g{display:flex;justify-content:center}
+#hero-ev .lmk-g svg{height:132px;margin-bottom:30px}
+@media(max-width:700px){#hero-ev .lmk-g svg{height:96px}}
+#hero-ev h1{text-align:center;max-width:17ch}
+#hero-ev .sub{text-align:center;margin-left:auto;margin-right:auto;max-width:62ch}
+#hero-ev .ctas{justify-content:center}
+#hero-ev .destaques{margin-left:auto;margin-right:auto;max-width:840px}
+
+
+/* ===== submenu do PAGE Serviços ===== */
+.menu-grupo{border-radius:11px}
+.menu .menu-pai{border-radius:11px 11px 0 0}
+.menu-subs{padding:0 0 8px 66px;display:flex;flex-direction:column;gap:2px}
+.menu-subs a{display:block;padding:8px 12px;border-radius:8px;font-size:13.5px;color:var(--tx2);
+ text-decoration:none;transition:.18s;position:relative}
+.menu-subs a:before{content:"";position:absolute;left:-14px;top:50%;width:8px;height:1px;background:var(--linha)}
+.menu-subs a:hover{background:var(--pan);color:var(--tx)}
+.mnav a.sub2{color:var(--tx3);font-size:13.5px;padding-left:34px}
+.ft a.sub-f{padding-left:14px;font-size:13px;opacity:.85}
+@media(min-width:960px){.menu{width:452px}}
+[aria-current="page"]{color:var(--tx)}
+
+
+
+/* ═══════════════════════════════════════════════════════════
+   31/08/26 · BLINDAGEM DE LARGURA
+   Corrige: (a) main de 100vw incluindo a barra de rolagem, o que
+   deslocava a página ~8px e cortava a borda esquerda; (b) grades
+   que não encolhiam abaixo do próprio conteúdo e vazavam para
+   fora da tela, arrastando as dobras seguintes.
+   --vwx é a largura real da viewport, medida por JS (sem scrollbar).
+   ═══════════════════════════════════════════════════════════ */
+html,body{overflow-x:clip}
+main#top{position:relative;left:auto;right:auto;
+ width:var(--vwx,100vw);max-width:var(--vwx,100vw);
+ margin-left:calc(50% - var(--vwx,100vw)/2);
+ margin-right:calc(50% - var(--vwx,100vw)/2)}
+main#top *{min-width:0}
+main#top img,main#top svg,main#top canvas,main#top video{max-width:100%}
+main#top .wrap{max-width:min(1200px,100%)}
+/* marquises e mapas precisam do min-width natural para rolar */
+main#top .fita,main#top .fita *,main#top .fita2,main#top .fita2 *,
+main#top .vitrine,main#top .vitrine *{min-width:auto}
+/* barra de abas nunca estoura em tela estreita */
+@media(max-width:430px){
+ .abas{display:flex;width:100%;flex-wrap:wrap;justify-content:center}
+ .abas button{flex:1 1 auto;padding:10px 12px;font-size:12.5px;white-space:nowrap}
+}
+
+/* 31/08/26 · calculadora: os dois quadros lado a lado exigiam 358px
+   fixos e estouravam em telas de até ~410px. Agora empilham. */
+.duo{grid-template-columns:1fr}
+@media(min-width:440px){.duo{grid-template-columns:1fr 1fr}}
+.cxr .l,.barra2 .tp{flex-wrap:wrap}
+.cxr .l b,.barra2 .tp b{white-space:nowrap}
+.cxr .l span,.barra2 .tp span{overflow-wrap:anywhere}
+.res-big .big{font-size:clamp(30px,5.2vw,50px);overflow-wrap:anywhere}
+.calc-p,.res-big,.cxr,.rep{overflow-wrap:anywhere}
+</style></head><body>
+<header class="hdr"><div class="wrap">
+<a class="marca" href="/" aria-label="Grupo PAGE"><svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  
+  
+  <g>
+    <g>
+      <circle fill="#F7F7F7" cx="453.51" cy="240.88" r="10.95"/>
+      <path fill="#F7F7F7" d="M35.54,266.85s22.52-57.71,31.71-81.68c8.74-22.78,11.35-43.16,39-49.24,15.07-3.31,57.28-3.37,73.22-1.71,16.74,1.75,32.55,16.87,34.02,33.79,3.01,34.66-22.97,79.39-60.28,82.7-26.43,2.34-36.53-16.01-46.51-36.8,8.81-.05,38.76,1.93,49.38-4.08,13.15-7.45,19.78-24.85,22.19-38.91-10.86.17-21.71-.09-32.25,0-16.27.13-29.28-1.17-36.96,15.22-8.61,18.38-18.8,63.21-33.48,74.44-3.13,2.4-7.62,6.26-16.94,6.26h-23.1Z"/>
+      <path fill="#F7F7F7" d="M223.58,251.83h-11.15c-3.65,0-6.16-3.67-4.83-7.08l27.55-70.53c.78-1.99,2.7-3.3,4.83-3.3h15.29c2.14,0,4.06,1.31,4.83,3.3l27.51,70.53c1.33,3.4-1.18,7.07-4.83,7.07h-11.15c-2.18,0-4.13-1.37-4.88-3.42l-2.75-7.57c-.75-2.05-2.69-3.42-4.88-3.42h-23.04c-2.18,0-4.13,1.37-4.88,3.42l-2.75,7.57c-.75,2.05-2.69,3.42-4.88,3.42ZM241.03,218.82h13.2c.87,0,1.47-.86,1.18-1.68l-6.62-18.16c-.4-1.1-1.96-1.1-2.35,0l-6.58,18.16c-.3.82.31,1.68,1.18,1.68Z"/>
+      <path fill="#F7F7F7" d="M350.33,191.69c-1.71,1.71-4.37,1.97-6.38.64-1.13-.74-2.37-1.38-3.71-1.91-2.7-1.07-5.6-1.61-8.71-1.61s-5.73.51-8.17,1.53c-2.44,1.02-4.53,2.5-6.28,4.43-1.75,1.94-3.1,4.25-4.05,6.95-.95,2.7-1.43,5.74-1.43,9.13s.5,6.6,1.5,9.44c1,2.84,2.44,5.26,4.3,7.29,1.87,2.02,4.09,3.59,6.66,4.69,2.57,1.11,5.44,1.66,8.58,1.66,2.35,0,4.49-.31,6.43-.93,1.94-.62,3.65-1.54,5.13-2.75,1.48-1.21,2.75-2.7,3.79-4.49l1.75-3.01c.79-1.37-.19-3.08-1.77-3.08h-10.96c-2.9,0-5.25-2.35-5.25-5.25v-5.06c0-2.9,2.35-5.25,5.25-5.25h26.53c2.75,0,5.04,2.12,5.24,4.87l.2,2.7c.01.17.02.34.02.52-.02,5.81-.92,11.13-2.67,15.96-1.78,4.89-4.31,9.1-7.6,12.63-3.29,3.53-7.2,6.25-11.75,8.17-4.55,1.92-9.6,2.88-15.17,2.88s-11.21-1.03-16.21-3.09c-5-2.06-9.37-4.93-13.12-8.61-3.75-3.68-6.67-7.99-8.76-12.94-2.09-4.94-3.14-10.28-3.14-16.03s1.02-10.94,3.06-15.82c2.04-4.88,4.89-9.14,8.56-12.81,3.66-3.66,7.94-6.52,12.84-8.56,4.89-2.04,10.19-3.06,15.9-3.06,5.36,0,10.58.93,15.66,2.8,3,1.1,5.83,2.49,8.47,4.15,2.85,1.79,3.27,5.79.89,8.18l-5.65,5.65Z"/>
+      <path fill="#F7F7F7" d="M378.17,246.6v-70.48c0-2.88,2.34-5.22,5.22-5.22h43.51c2.88,0,5.22,2.34,5.22,5.22v8.17c0,2.88-2.34,5.22-5.22,5.22h-23.2c-2.3,0-4.16,1.86-4.16,4.16v4.19c0,2.3,1.86,4.16,4.16,4.16h21.04c2.88,0,5.22,2.34,5.22,5.22v8.17c0,2.88-2.34,5.22-5.22,5.22h-21.04c-2.3,0-4.16,1.86-4.16,4.16v4.24c0,2.3,1.86,4.16,4.16,4.16h23.19c2.88,0,5.23,2.34,5.23,5.22v8.17c0,2.88-2.34,5.22-5.23,5.22h-43.5c-2.88,0-5.22-2.34-5.22-5.22Z"/>
+    </g>
+  </g>
+</svg></a>
+<nav class="nav">
+ <a href="/">Home</a>
+ <div class="drop"><button type="button">Soluções <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="menu"><a href="/page-city/"><i style="background:rgba(109,94,232,.15);color:var(--cityT)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V5a1.5 1.5 0 011.5-1.5h9A1.5 1.5 0 0118 5v16"/><path d="M3.5 21h17M9.5 7.5h1.6M12.9 7.5h1.6M9.5 11h1.6M12.9 11h1.6M9.5 14.5h1.6M12.9 14.5h1.6"/></svg></i><div><b>Para Prefeituras</b><span>PAGE City · gestão urbana integrada</span></div></a><a href="/page-eventos/" aria-current="page"><i style="background:rgba(30,215,96,.13);color:var(--evt)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2.5 2.5 0 010 6v3a1 1 0 001 1h16a1 1 0 001-1v-3a2.5 2.5 0 010-6V6a1 1 0 00-1-1H4a1 1 0 00-1 1z"/><path d="M13 5v2.5M13 11v2M13 16.5V19"/></svg></i><div><b>Para Eventos</b><span>PAGE Eventos · bilheteria, acesso e consumo</span></div></a><div class="menu-grupo"><a class="menu-pai" href="/page-servicos/"><i style="background:rgba(21,161,209,.14);color:var(--srv)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5L5.6 4a1.6 1.6 0 011.5-1h9.8a1.6 1.6 0 011.5 1l2.1 4.5"/><path d="M4.5 8.5h15V19a1.5 1.5 0 01-1.5 1.5H6A1.5 1.5 0 014.5 19z"/><path d="M9.5 20v-5h5v5"/></svg></i><div><b>Para Serviços</b><span>PAGE Serviços · agenda e pagamento protegido</span></div></a><div class="menu-subs"><a href="/page-servicos-profissionais/">Para profissionais e clínicas</a><a href="/page-servicos-usuarios/">Para quem contrata</a></div></div><a href="/page-move/"><i style="background:rgba(240,195,45,.13);color:var(--move)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h14M6.5 16l1.4-5.2A2 2 0 019.8 9h4.4a2 2 0 011.9 1.4L17.5 16"/><rect x="3" y="16" width="18" height="4" rx="1.6"/></svg></i><div><b>Para Mobilidade</b><span>PAGE Move · corridas e entregas</span></div></a></div>
+ </div>
+ <a href="/#quem-somos">Quem Somos</a>
+ <a href="/#parceiro">Seja um Parceiro</a>
+ <a href="#contato">Contato</a>
+</nav>
+<a class="btn btn-p" href="#contato">Agendar uma demo</a>
+<button class="burg" aria-label="Menu"><span></span><span></span><span></span></button>
+</div></header>
+<div class="mnav"><a href="/">Home</a><a class="sub" href="/page-city/">Soluções · Para Prefeituras</a><a class="sub" href="/page-eventos/" aria-current="page">Soluções · Para Eventos</a><a class="sub" href="/page-servicos/">Soluções · Para Serviços</a><a class="sub2" href="/page-servicos-profissionais/">Para profissionais e clínicas</a><a class="sub2" href="/page-servicos-usuarios/">Para quem contrata</a><a class="sub" href="/page-move/">Soluções · Para Mobilidade</a><a href="/#quem-somos">Quem Somos</a><a href="/#parceiro">Seja um Parceiro</a><a href="/#contato">Contato</a></div>
+<script>/* 31/08/26 · largura real da viewport (sem a barra de rolagem) */
+(function(){var d=document.documentElement;function v(){try{d.style.setProperty('--vwx',d.clientWidth+'px')}catch(e){}}
+v();addEventListener('resize',v,{passive:true});
+addEventListener('orientationchange',function(){setTimeout(v,150)});
+if(document.readyState!=='loading'){v()}else{document.addEventListener('DOMContentLoaded',v)}
+addEventListener('load',v);})();</script>
+<main id="top">
+<section class="hero pv-hero" id="hero-ev"><div class="blob b1" style="background:radial-gradient(circle,rgba(30,215,96,.22),transparent 65%)"></div><div class="blob b2"></div><div class="grade"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="wrap"><div>
+<span class="selo"><i style="background:var(--evt)"></i> Solução do Grupo PAGE para eventos</span>
+<div class="lmk-g" style="margin-top:26px"><svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  
+  
+  <g id="Camada_1-2" data-name="Camada 1">
+    <g>
+      <g>
+        <circle fill="#f7f7f7" cx="461.02" cy="223.63" r="11.35"/>
+        <path fill="#f7f7f7" d="M27.63,250.56s23.35-59.84,32.88-84.69c9.06-23.62,11.76-44.75,40.44-51.05,15.62-3.44,59.4-3.5,75.92-1.77,17.36,1.81,33.75,17.49,35.28,35.04,3.12,35.94-23.82,82.32-62.5,85.75-27.41,2.43-37.87-16.6-48.22-38.15,9.13-.05,40.19,2,51.2-4.23,13.64-7.73,20.51-25.77,23.01-40.35-11.72,0-22.15-.09-33.44,0-16.87.13-30.36-1.21-38.33,15.78-8.93,19.05-19.49,65.54-34.71,77.19-3.25,2.49-7.9,6.49-17.57,6.49h-23.95Z"/>
+        <path fill="#f7f7f7" d="M222.61,234.99h-11.56c-3.79,0-6.39-3.81-5.01-7.34l28.57-73.13c.81-2.06,2.8-3.42,5.01-3.42h15.86c2.22,0,4.21,1.36,5.01,3.43l28.52,73.13c1.38,3.53-1.23,7.34-5.01,7.34h-11.57c-2.26,0-4.28-1.42-5.06-3.54l-2.85-7.85c-.77-2.13-2.79-3.54-5.06-3.54h-23.89c-2.26,0-4.28,1.42-5.06,3.54l-2.85,7.85c-.77,2.13-2.79,3.54-5.06,3.54ZM240.7,200.76h13.69c.9,0,1.53-.9,1.22-1.74l-6.87-18.83c-.42-1.14-2.03-1.14-2.44,0l-6.82,18.83c-.31.85.32,1.74,1.22,1.74Z"/>
+        <path fill="#f7f7f7" d="M354.03,172.63c-1.77,1.77-4.53,2.04-6.62.67-1.17-.77-2.46-1.43-3.84-1.98-2.8-1.11-5.81-1.67-9.03-1.67s-5.94.53-8.47,1.59c-2.53,1.06-4.7,2.59-6.51,4.6-1.81,2.01-3.21,4.41-4.19,7.21-.99,2.8-1.48,5.95-1.48,9.46s.52,6.85,1.56,9.79c1.04,2.94,2.53,5.46,4.46,7.56,1.94,2.1,4.24,3.72,6.91,4.87,2.67,1.15,5.64,1.72,8.9,1.72,2.44,0,4.66-.32,6.67-.97,2.01-.65,3.78-1.59,5.32-2.85,1.54-1.25,2.85-2.8,3.93-4.65l1.81-3.12c.82-1.42-.2-3.19-1.84-3.19h-11.36c-3.01,0-5.44-2.44-5.44-5.44v-5.24c0-3.01,2.44-5.44,5.44-5.44h27.51c2.85,0,5.22,2.2,5.43,5.05l.2,2.8c.01.18.02.36.02.53-.03,6.03-.95,11.54-2.77,16.54-1.85,5.07-4.47,9.44-7.88,13.09-3.41,3.66-7.47,6.48-12.18,8.47-4.72,1.99-9.96,2.98-15.73,2.98s-11.63-1.07-16.8-3.2c-5.18-2.13-9.72-5.11-13.61-8.93-3.89-3.82-6.92-8.29-9.09-13.42-2.17-5.13-3.25-10.66-3.25-16.62s1.06-11.35,3.17-16.4c2.11-5.05,5.07-9.48,8.87-13.28,3.8-3.8,8.23-6.76,13.31-8.87,5.07-2.11,10.57-3.17,16.48-3.17,5.56,0,10.97.97,16.24,2.9,3.12,1.14,6.04,2.58,8.78,4.3,2.96,1.86,3.39,6.01.92,8.48l-5.86,5.86Z"/>
+        <path fill="#f7f7f7" d="M382.9,229.57v-73.08c0-2.99,2.42-5.42,5.42-5.42h45.11c2.99,0,5.42,2.42,5.42,5.42v8.47c0,2.99-2.42,5.42-5.42,5.42h-24.06c-2.38,0-4.32,1.93-4.32,4.32v4.34c0,2.38,1.93,4.32,4.32,4.32h21.82c2.99,0,5.42,2.42,5.42,5.42v8.47c0,2.99-2.42,5.42-5.42,5.42h-21.82c-2.38,0-4.32,1.93-4.32,4.32v4.4c0,2.38,1.93,4.32,4.32,4.32h23.99c2.99,0,5.37,2,5.37,4.99v8.47c0,2.99-2.38,5.84-5.37,5.84h-45.04c-2.99,0-5.42-2.42-5.42-5.42Z"/>
+      </g>
+      <g>
+        <path fill="#1ed760" d="M207.62,286.02v-30.03c0-.77.62-1.39,1.39-1.39h18.39c.77,0,1.39.62,1.39,1.39v3.1c0,.77-.62,1.39-1.39,1.39h-11.65c-.77,0-1.39.62-1.39,1.39v4.67c0,.77.62,1.39,1.39,1.39h10.76c.77,0,1.39.62,1.39,1.39v3.12c0,.77-.62,1.39-1.39,1.39h-10.76c-.77,0-1.39.62-1.39,1.39v4.89c0,.77.62,1.39,1.39,1.39h11.87c.77,0,1.39.62,1.39,1.39v3.1c0,.77-.62,1.39-1.39,1.39h-18.61c-.77,0-1.39-.62-1.39-1.39Z"/>
+        <path fill="#1ed760" d="M260.22,287.41h-5.76c-.42,0-.79-.25-.94-.64l-12.27-30.79c-.27-.67.23-1.39.94-1.39h4.87c.42,0,.8.26.95.65l8.38,21.97c.33.87,1.57.87,1.9,0l8.34-21.97c.15-.39.53-.65.95-.65h4.89c.72,0,1.21.72.94,1.39l-12.25,30.79c-.15.39-.53.64-.94.64Z"/>
+        <path fill="#1ed760" d="M286.3,286.08v-30.17c0-.73.59-1.32,1.32-1.32h18.53c.73,0,1.32.59,1.32,1.32v3.24c0,.73-.59,1.32-1.32,1.32h-11.79c-.73,0-1.32.59-1.32,1.32v4.81c0,.73.59,1.32,1.32,1.32h10.89c.73,0,1.32.59,1.32,1.32v3.26c0,.73-.59,1.32-1.32,1.32h-10.89c-.73,0-1.32.59-1.32,1.32v5.03c0,.73.59,1.32,1.32,1.32h12.01c.73,0,1.32.59,1.32,1.32v3.24c0,.73-.59,1.32-1.32,1.32h-18.75c-.73,0-1.32-.59-1.32-1.32Z"/>
+        <path fill="#1ed760" d="M350.46,287.41h-6.01c-.37,0-.72-.18-.93-.49l-12.93-18.89c-.63-.92-2.07-.47-2.07.64v17.61c0,.63-.51,1.13-1.13,1.13h-4.47c-.63,0-1.13-.51-1.13-1.13v-30.55c0-.63.51-1.13,1.13-1.13h6.01c.37,0,.72.18.94.49l12.93,18.93c.63.92,2.07.48,2.07-.64v-17.65c0-.63.51-1.13,1.13-1.13h4.47c.63,0,1.13.51,1.13,1.13v30.55c0,.63-.51,1.13-1.13,1.13Z"/>
+        <path fill="#1ed760" d="M378.98,287.41h-4.55c-.6,0-1.09-.49-1.09-1.09v-24.74c0-.6-.49-1.09-1.09-1.09h-7.48c-.6,0-1.09-.49-1.09-1.09v-3.7c0-.6.49-1.09,1.09-1.09h23.91c.6,0,1.09.49,1.09,1.09v3.7c0,.6-.49,1.09-1.09,1.09h-7.5c-.6,0-1.09.49-1.09,1.09v24.74c0,.6-.49,1.09-1.09,1.09Z"/>
+        <path fill="#1ed760" d="M417.97,288.06c-2.49,0-4.8-.43-6.9-1.28-2.11-.85-3.94-2.05-5.49-3.59-1.55-1.54-2.76-3.34-3.61-5.41-.85-2.07-1.28-4.33-1.28-6.78s.43-4.71,1.28-6.79c.85-2.08,2.06-3.88,3.61-5.41,1.55-1.53,3.38-2.72,5.49-3.58,2.11-.85,4.41-1.28,6.9-1.28s4.79.43,6.89,1.28c2.1.85,3.92,2.05,5.46,3.58,1.54,1.53,2.74,3.34,3.6,5.41.86,2.08,1.29,4.34,1.29,6.79s-.43,4.71-1.29,6.78c-.86,2.07-2.06,3.88-3.6,5.41s-3.36,2.73-5.46,3.59c-2.1.85-4.4,1.28-6.89,1.28ZM417.97,282.18c1.47,0,2.84-.28,4.1-.85,1.26-.57,2.36-1.36,3.29-2.37.93-1.01,1.66-2.19,2.18-3.54.52-1.35.78-2.82.78-4.41s-.26-3.06-.78-4.42c-.52-1.36-1.24-2.54-2.18-3.55-.93-1.01-2.03-1.8-3.29-2.36-1.26-.56-2.63-.84-4.1-.84s-2.86.28-4.12.84-2.36,1.35-3.3,2.36c-.94,1.01-1.67,2.2-2.19,3.55s-.78,2.83-.78,4.42.26,3.06.78,4.42c.52,1.36,1.25,2.54,2.19,3.55.94,1.01,2.04,1.8,3.3,2.36,1.26.56,2.64.84,4.12.84Z"/>
+        <path fill="#1ed760" d="M447.44,282.9l1.88-3.02c.38-.61,1.19-.76,1.77-.34.64.46,1.26.86,1.87,1.19.94.52,1.87.9,2.79,1.14.92.24,1.86.36,2.82.36,1.14,0,2.12-.16,2.95-.48.83-.32,1.48-.78,1.94-1.38s.69-1.29.69-2.08c0-.92-.29-1.69-.88-2.32-.58-.63-1.35-1.18-2.29-1.65-.94-.47-1.96-.93-3.05-1.37-1.06-.44-2.13-.91-3.2-1.43-1.07-.52-2.06-1.13-2.95-1.85-.9-.71-1.62-1.59-2.17-2.61-.55-1.03-.82-2.28-.82-3.75,0-1.93.48-3.59,1.45-4.99.97-1.4,2.3-2.48,3.99-3.24,1.69-.76,3.62-1.14,5.8-1.14,1.53,0,3.12.2,4.78.61,1.26.31,2.51.74,3.76,1.3.66.29.95,1.06.64,1.7l-1.52,3.13c-.3.62-1.05.88-1.67.58-.72-.35-1.47-.65-2.25-.89-1.2-.36-2.32-.55-3.37-.55-.95,0-1.78.15-2.48.44-.71.29-1.26.7-1.65,1.21-.36.47-.55,1.01-.58,1.62-.06,1.01.42,1.98,1.16,2.67.52.48,1.15.91,1.91,1.3.91.47,1.89.93,2.94,1.4,1.08.47,2.17.98,3.27,1.53,1.1.55,2.11,1.21,3.02,1.96.91.75,1.65,1.65,2.21,2.69.56,1.04.84,2.29.84,3.75,0,1.93-.51,3.61-1.53,5.06-1.02,1.45-2.44,2.58-4.27,3.39-1.82.81-3.94,1.21-6.37,1.21-2.22,0-4.34-.36-6.37-1.07-1.66-.59-3.23-1.39-4.7-2.42-.55-.38-.72-1.11-.36-1.68Z"/>
+      </g>
+    </g>
+  </g>
+</svg></div>
+<h1>Seu evento inteiro.<br><span style="color:var(--evt)">Um sistema só.</span></h1>
+<p class="sub">Venda de ingressos, check-in por QR Code, consumo cashless, estacionamento e relatórios ao vivo, com <b>equipe presencial no evento</b>. Taxa <b>a partir de 8%</b>, combinada antes de qualquer ingresso ser publicado.</p>
+<div class="ctas"><a class="btn btn-p" href="#contato">Agendar uma demo</a>
+<a class="btn btn-o" href="#modulos">Ver os módulos</a></div>
+<div class="destaques">
+ <div class="dq"><b>8%</b><span>taxa a partir de</span></div>
+ <div class="dq"><b>Pix</b><span>repasse na hora</span></div>
+ <div class="dq"><b>D+2</b><span>crédito: 50% antecipado</span></div>
+ <div class="dq"><b>8s</b><span>check-in por ingresso</span></div>
+</div>
+</div>
+</div></section>
+<section class="prova"><p>A tecnologia por trás de</p><div class="fita"><span style="--cor:var(--evt)"><i></i>Copa do Mundo de Mountain Bike</span><span style="--cor:var(--evt)"><i></i>Led Zeppelin Experience</span><span style="--cor:var(--evt)"><i></i>Exposições agropecuárias</span><span style="--cor:var(--evt)"><i></i>Gross Trucks</span><span style="--cor:var(--evt)"><i></i>Rock n Cheese Festival</span><span style="--cor:var(--evt)"><i></i>Forró na Canastra</span><span style="--cor:var(--evt)"><i></i>Eventos corporativos</span><span style="--cor:var(--evt)"><i></i>Festas e festivais regionais</span><span style="--cor:var(--evt)"><i></i>Copa do Mundo de Mountain Bike</span><span style="--cor:var(--evt)"><i></i>Led Zeppelin Experience</span><span style="--cor:var(--evt)"><i></i>Exposições agropecuárias</span><span style="--cor:var(--evt)"><i></i>Gross Trucks</span><span style="--cor:var(--evt)"><i></i>Rock n Cheese Festival</span><span style="--cor:var(--evt)"><i></i>Forró na Canastra</span><span style="--cor:var(--evt)"><i></i>Eventos corporativos</span><span style="--cor:var(--evt)"><i></i>Festas e festivais regionais</span></div></section>
+
+<section class="sec sec-dor" id="dores"><div class="wrap">
+<div class="rv"><span class="olho" style="color:var(--evt)">Você reconhece isso?</span>
+<h2 style="font-size:clamp(28px,4.6vw,50px)">Três problemas que todo<br><span style="color:var(--evt)">produtor já viveu.</span></h2></div>
+<div class="dores">
+ <div class="dor rv"><span class="n">[ 01 ]</span><h3>Fila que não anda</h3>
+  <p>Público irritado esperando na entrada, gente desistindo antes de passar pela portaria e o show já começando lá dentro.</p></div>
+ <div class="dor rv"><span class="n">[ 02 ]</span><h3>Ingresso falsificado</h3>
+  <p>Ingresso repassado ou falsificado entra no seu evento, e o prejuízo fica com você, não com quem vendeu.</p></div>
+ <div class="dor rv"><span class="n">[ 03 ]</span><h3>Caixa que não fecha</h3>
+  <p>Controle manual, horas conferindo dinheiro no fim da noite e o resultado do evento só dias depois.</p></div>
+</div></div></section>
+
+<section class="sec" id="modulos"><div class="wrap"><div class="rv"><span class="olho" style="color:var(--evt)">O que o PAGE resolve</span><h2 style="font-size:clamp(28px,4.6vw,50px)">Seis frentes.<br><span style="color:var(--evt)">Um sistema só.</span></h2><p class="lead">O que normalmente exige três fornecedores diferentes, no mesmo lugar e no mesmo relatório.</p></div><div class="mods6"><div class="m6 rv"><div class="ic6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/></svg></div><h3>Dinheiro dividido e na conta</h3><p>Divisão automática entre organizador, fornecedor e plataforma, com otimização fiscal.</p><ul><li>Split automático entre as partes</li><li>Otimização de impostos integrada</li><li>Pix e débito com resgate na hora</li><li>Crédito: 50% antecipado, restante em D+2</li></ul></div><div class="m6 rv"><div class="ic6"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><path d="M13.5 13.5h2.6v2.6h-2.6zM17.4 17.4h2.6v2.6h-2.6z"/></svg></div><h3>Check-in digital</h3><p>QR Code único por ingresso, com validação instantânea na portaria.</p><ul><li>Ingresso único e rastreável</li><li>Leitura instantânea na entrada</li><li>Controle total de acesso</li><li>Venda na portaria no mesmo sistema</li></ul></div><div class="m6 rv"><div class="ic6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6.5 17V11M11 17V7M15.5 17v-4M20 17V9"/></svg></div><h3>Relatórios em tempo real</h3><p>Painel ao vivo com vendas, público e consumo durante o evento.</p><ul><li>Vendas minuto a minuto</li><li>Perfil do público</li><li>Decisão com número na mão</li></ul></div><div class="m6 rv"><div class="ic6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 01-12.3 7.4L3.6 20.4l1.5-4.5a8.4 8.4 0 1115.4-4.3z"/></svg></div><h3>Suporte de gente de verdade</h3><p>A nossa equipe vai ao seu evento. Sempre que precisar, estamos lá.</p><ul><li>Equipe presencial no dia</li><li>WhatsApp direto, sem chamado</li><li>Montagem e teste antes de abrir</li></ul></div><div class="m6 rv"><div class="ic6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h14M6.5 16l1.4-5.2A2 2 0 019.8 9h4.4a2 2 0 011.9 1.4L17.5 16"/><rect x="3" y="16" width="18" height="4" rx="1.6"/></svg></div><h3>Estacionamento controlado</h3><p>Controle integrado de vagas e check-in de veículos.</p><ul><li>Vagas em tempo real</li><li>Check-in de veículo por QR Code</li><li>Receita adicional no mesmo caixa</li></ul></div><div class="m6 rv"><div class="ic6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l-7 8v6M9 22h6M6.5 8h11"/></svg></div><h3>Bar e praça de alimentação</h3><p>Venda antecipada de comida e bebida com controle por pulseira.</p><ul><li>Consumação vendida antes do evento</li><li>Controle por pulseira digital</li><li>Menos fila e menos perda no troco</li></ul></div></div></div></section>
+<div class="fio"></div>
+<section class="sec sec-luz" id="sistema" style="position:relative;overflow:hidden"><div class="wrap"><div class="rv" style="text-align:center;max-width:760px;margin-inline:auto"><span class="olho" style="color:var(--evt)">Veja o sistema por dentro</span><h2 style="font-size:clamp(28px,4.6vw,50px)">O seu evento com cara<br><span style="color:var(--evt)">de plataforma grande.</span></h2><p class="lead" style="margin-inline:auto">Da vitrine ao ingresso no celular, sem aplicativo para instalar. O público abre o link que você mandou no WhatsApp e resolve tudo ali, sem cair em outro site para pagar.</p><span class="aviso-real"><i></i>Telas reais do PAGE Eventos rodando hoje. Nenhuma é ilustração.</span></div><div class="telas"><div class="tela rv"><span class="moldura"><img src="https://lp.pageeventos.com.br/assets/mos-1-vitrine-XlkitvaB.webp" alt="Vitrine de eventos no PAGE Eventos" loading="lazy" decoding="async" width="340" height="736"></span><h3>Vitrine de eventos</h3><p>O público abre o link e encontra os próximos eventos à venda, com cartaz, data e local.</p></div><div class="tela rv"><span class="moldura"><img src="https://lp.pageeventos.com.br/assets/mos-6-cartaz-DF6Wlg73.webp" alt="Página do evento no PAGE Eventos" loading="lazy" decoding="async" width="340" height="736"></span><h3>Página do evento</h3><p>Cartaz, data, local, descrição e a compra na mesma tela. Você divulga um link só.</p></div><div class="tela rv"><span class="moldura"><img src="https://lp.pageeventos.com.br/assets/mos-2-evento-Dj-blfYg.webp" alt="Informações e local no PAGE Eventos" loading="lazy" decoding="async" width="340" height="736"></span><h3>Informações e local</h3><p>Endereço, bairro, orientações de acesso e estacionamento, tudo antes da compra.</p></div><div class="tela rv"><span class="moldura"><img src="https://lp.pageeventos.com.br/assets/mos-3-ingressos-DEZsYkhW.webp" alt="Seleção de ingressos no PAGE Eventos" loading="lazy" decoding="async" width="340" height="736"></span><h3>Seleção de ingressos</h3><p>Lotes, setores e limites por compra, com o resumo do pedido sempre visível.</p></div><div class="tela rv"><span class="moldura"><img src="https://lp.pageeventos.com.br/assets/mos-4-compra-Dq0KLAD8.webp" alt="Compra em poucos toques no PAGE Eventos" loading="lazy" decoding="async" width="340" height="736"></span><h3>Compra em poucos toques</h3><p>Escolhe o ingresso, aplica o cupom e confere o valor antes de pagar. Pix e cartão.</p></div><div class="tela rv"><span class="moldura"><img src="https://lp.pageeventos.com.br/assets/mos-5-lista-BTLEdam5.webp" alt="Ingressos na mão no PAGE Eventos" loading="lazy" decoding="async" width="340" height="736"></span><h3>Ingressos na mão</h3><p>Depois de pagar, o ingresso com QR Code fica salvo no celular. Sem app para instalar.</p></div></div></div></section>
+<section class="sec" id="dinheiro"><div class="wrap">
+<div class="rv"><span class="olho" style="color:var(--evt)">O caminho do dinheiro</span>
+<h2 style="font-size:clamp(28px,4.6vw,50px)">Você produziu, você vendeu.<br><span style="color:var(--evt)">O dinheiro é seu.</span></h2></div>
+<div class="trilhos" style="grid-template-columns:1fr">
+<div class="trilho rv" style="--cor:var(--evt)"><i><svg viewBox="0 0 24 24" style="stroke:var(--evt);fill:none;stroke-width:1.9" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/></svg></i><div><b>Pix e débito: resgate na hora</b><span>O público pagou, o valor está disponível. Sem "em processamento", sem dinheiro dormindo fora.</span></div></div>
+<div class="trilho rv" style="--cor:var(--evt)"><i><svg viewBox="0 0 24 24" style="stroke:var(--evt);fill:none;stroke-width:1.9" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/></svg></i><div><b>Crédito: 50% antecipado e o restante em D+2</b><span>Fluxo de caixa para pagar fornecedor e atração com o dinheiro do próprio evento.</span></div></div>
+<div class="trilho rv" style="--cor:var(--evt)"><i><svg viewBox="0 0 24 24" style="stroke:var(--evt);fill:none;stroke-width:1.9" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/></svg></i><div><b>Taxa combinada antes</b><span>A partir de 8%, definida pelo porte e formato do evento, antes de qualquer ingresso ser publicado.</span></div></div>
+</div></div></section>
+<section class="sec" id="comparativo" style="background:var(--bg2)"><div class="wrap">
+<div class="rv"><span class="olho" style="color:var(--evt)">Compare antes de decidir</span>
+<h2 style="font-size:clamp(28px,4.6vw,50px)">A conta que o produtor<br><span style="color:var(--evt)">deveria fazer sempre.</span></h2></div>
+<div class="comp">
+<div class="cp rv"><span class="rot">Taxa da plataforma</span><span class="eles">plataformas nacionais: 10% a 15%</span><span class="nos">a partir de 8%</span><p>Negociada pelo porte e formato do evento. Sem tabela escondida.</p></div>
+<div class="cp rv"><span class="rot">Repasse</span><span class="eles">dias depois do evento</span><span class="nos">Pix na hora</span><p>Débito também na hora. Crédito com 50% antecipado e restante em D+2.</p></div>
+<div class="cp rv"><span class="rot">Suporte</span><span class="eles">chat, em dias</span><span class="nos">presencial</span><p>A equipe vai ao evento. Do início das vendas ao fechamento do caixa.</p></div>
+</div></div></section>
+<section class="sec" id="eventos"><div class="wrap"><div class="rv" style="text-align:center;max-width:760px;margin-inline:auto"><span class="olho" style="color:var(--evt)">Quem já vendeu com o PAGE</span><h2 style="font-size:clamp(28px,4.6vw,50px)">Do show nacional<br><span style="color:var(--evt)">à festa junina.</span></h2><p class="lead" style="margin-inline:auto">Passando por etapa internacional de mountain bike, encontro de caminhonete, trail run e feira agropecuária. Cada cartaz abaixo é um evento que vendeu ingresso na nossa plataforma.</p></div></div><div class="vitrine rv" aria-label="Eventos atendidos"><div class="vt-in"><figure><img src="https://lp.pageeventos.com.br/assets/insanos-moto-rock-CZbM_idF.webp" alt="Insanos Moto Rock Araxá" loading="lazy" decoding="async"><figcaption>Insanos Moto Rock Araxá</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forasteiros-fest-CcSKQ8H1.webp" alt="Forasteiros Fest" loading="lazy" decoding="async"><figcaption>Forasteiros Fest</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/spc-DVXydXBN.webp" alt="SPC, Só Pra Contrariar" loading="lazy" decoding="async"><figcaption>SPC, Só Pra Contrariar</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/led-zeppelin-XfBS4I8Q.webp" alt="Led Zeppelin Experience Brazil" loading="lazy" decoding="async"><figcaption>Led Zeppelin Experience Brazil</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/grito-do-rock-Cw2aDcYD.webp" alt="Grito do Rock Uberaba" loading="lazy" decoding="async"><figcaption>Grito do Rock Uberaba</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/rock-n-cheese-DE6oMU1q.webp" alt="Rock n Cheese Festival" loading="lazy" decoding="async"><figcaption>Rock n Cheese Festival</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/gross-trucks-7-6nNCeEBn.webp" alt="7º Encontro Gross Trucks Araxá" loading="lazy" decoding="async"><figcaption>7º Encontro Gross Trucks Araxá</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/cimtb-trail-run-B1bulFDD.webp" alt="Trail Run CIMTB Araxá" loading="lazy" decoding="async"><figcaption>Trail Run CIMTB Araxá</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/copa-mtb-araxa-v2-CXXPe8IY.webp" alt="UCI Mountain Bike World Series" loading="lazy" decoding="async"><figcaption>UCI Mountain Bike World Series</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/legiao-urbana-DwLLqCy9.webp" alt="Legião Urbana Experience" loading="lazy" decoding="async"><figcaption>Legião Urbana Experience</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/insanos-moto-rock-CZbM_idF.webp" alt="Insanos Moto Rock Araxá" loading="lazy" decoding="async"><figcaption>Insanos Moto Rock Araxá</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forasteiros-fest-CcSKQ8H1.webp" alt="Forasteiros Fest" loading="lazy" decoding="async"><figcaption>Forasteiros Fest</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/spc-DVXydXBN.webp" alt="SPC, Só Pra Contrariar" loading="lazy" decoding="async"><figcaption>SPC, Só Pra Contrariar</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/led-zeppelin-XfBS4I8Q.webp" alt="Led Zeppelin Experience Brazil" loading="lazy" decoding="async"><figcaption>Led Zeppelin Experience Brazil</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/grito-do-rock-Cw2aDcYD.webp" alt="Grito do Rock Uberaba" loading="lazy" decoding="async"><figcaption>Grito do Rock Uberaba</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/rock-n-cheese-DE6oMU1q.webp" alt="Rock n Cheese Festival" loading="lazy" decoding="async"><figcaption>Rock n Cheese Festival</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/gross-trucks-7-6nNCeEBn.webp" alt="7º Encontro Gross Trucks Araxá" loading="lazy" decoding="async"><figcaption>7º Encontro Gross Trucks Araxá</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/cimtb-trail-run-B1bulFDD.webp" alt="Trail Run CIMTB Araxá" loading="lazy" decoding="async"><figcaption>Trail Run CIMTB Araxá</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/copa-mtb-araxa-v2-CXXPe8IY.webp" alt="UCI Mountain Bike World Series" loading="lazy" decoding="async"><figcaption>UCI Mountain Bike World Series</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/legiao-urbana-DwLLqCy9.webp" alt="Legião Urbana Experience" loading="lazy" decoding="async"><figcaption>Legião Urbana Experience</figcaption></figure></div></div><div class="vitrine rev rv"><div class="vt-in"><figure><img src="https://lp.pageeventos.com.br/assets/original-skate-14YzlUy2.webp" alt="Original Skate Festival" loading="lazy" decoding="async"><figcaption>Original Skate Festival</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forro-na-canastra-3ubqb0wN.webp" alt="Forró na Canastra" loading="lazy" decoding="async"><figcaption>Forró na Canastra</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/festa-junina-LsB1dR1n.webp" alt="Festa Junina Nova Dimensão" loading="lazy" decoding="async"><figcaption>Festa Junina Nova Dimensão</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/festa-da-boa-C9BS_ZG_.webp" alt="Festa da Boa, 2ª edição" loading="lazy" decoding="async"><figcaption>Festa da Boa, 2ª edição</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/queima-do-alho-DfZlV-f4.webp" alt="1ª Queima do Alho da Filomena" loading="lazy" decoding="async"><figcaption>1ª Queima do Alho da Filomena</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/expedicao-canastra-CdALCIFU.webp" alt="Expedição Canastra" loading="lazy" decoding="async"><figcaption>Expedição Canastra</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/arraia-equoterapia-De8jVs4p.webp" alt="Arraiá da Equoterapia" loading="lazy" decoding="async"><figcaption>Arraiá da Equoterapia</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forro-da-serra-Cm6FU9Fq.webp" alt="Forró da Serra" loading="lazy" decoding="async"><figcaption>Forró da Serra</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forrest-run-jmJB1qbf.webp" alt="Forrest Run Tormenta" loading="lazy" decoding="async"><figcaption>Forrest Run Tormenta</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/original-skate-14YzlUy2.webp" alt="Original Skate Festival" loading="lazy" decoding="async"><figcaption>Original Skate Festival</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forro-na-canastra-3ubqb0wN.webp" alt="Forró na Canastra" loading="lazy" decoding="async"><figcaption>Forró na Canastra</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/festa-junina-LsB1dR1n.webp" alt="Festa Junina Nova Dimensão" loading="lazy" decoding="async"><figcaption>Festa Junina Nova Dimensão</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/festa-da-boa-C9BS_ZG_.webp" alt="Festa da Boa, 2ª edição" loading="lazy" decoding="async"><figcaption>Festa da Boa, 2ª edição</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/queima-do-alho-DfZlV-f4.webp" alt="1ª Queima do Alho da Filomena" loading="lazy" decoding="async"><figcaption>1ª Queima do Alho da Filomena</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/expedicao-canastra-CdALCIFU.webp" alt="Expedição Canastra" loading="lazy" decoding="async"><figcaption>Expedição Canastra</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/arraia-equoterapia-De8jVs4p.webp" alt="Arraiá da Equoterapia" loading="lazy" decoding="async"><figcaption>Arraiá da Equoterapia</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forro-da-serra-Cm6FU9Fq.webp" alt="Forró da Serra" loading="lazy" decoding="async"><figcaption>Forró da Serra</figcaption></figure><figure><img src="https://lp.pageeventos.com.br/assets/forrest-run-jmJB1qbf.webp" alt="Forrest Run Tormenta" loading="lazy" decoding="async"><figcaption>Forrest Run Tormenta</figcaption></figure></div></div></section>
+
+<section class="sec" id="casos" style="background:var(--bg2)"><div class="wrap">
+<div class="rv"><span class="olho" style="color:var(--evt)">Casos</span>
+<h2 style="font-size:clamp(28px,4.6vw,50px)">O problema, a solução<br><span style="color:var(--evt)">e o que mudou.</span></h2></div>
+<div class="casos">
+ <div class="caso rv"><span class="tit">UCI Mountain Bike World Series</span><span class="meta">Evento esportivo internacional</span>
+  <dl><dt>Problema</dt><dd>Controle de acesso complexo somado à gestão do estacionamento.</dd>
+  <dt>Solução</dt><dd>Check-in por categorias e sistema integrado de vagas.</dd>
+  <dt class="res">Resultado</dt><dd class="res">Zero filas e controle total, do portão à vaga.</dd></dl></div>
+ <div class="caso rv"><span class="tit">Exposição Agropecuária</span><span class="meta">Feira de vários dias</span>
+  <dl><dt>Problema</dt><dd>Múltiplos pontos de acesso e públicos distintos entre expositores e visitantes.</dd>
+  <dt>Solução</dt><dd>Ingressos diferenciados com controle preciso por perfil.</dd>
+  <dt class="res">Resultado</dt><dd class="res">Primeira edição com dados reais de público.</dd></dl></div>
+ <div class="caso rv"><span class="tit">Eventos locais</span><span class="meta">De 500 a 2.000 pessoas</span>
+  <dl><dt>Problema</dt><dd>Filas grandes, fraude no ingresso e controle manual do caixa.</dd>
+  <dt>Solução</dt><dd>Venda online com check-in digital na portaria.</dd>
+  <dt class="res">Resultado</dt><dd class="res">Operação previsível e produtor tranquilo.</dd></dl></div>
+</div></div></section>
+
+<section class="sec" id="depoimentos"><div class="wrap">
+<div class="rv"><span class="olho" style="color:var(--evt)">Quem já produziu com a gente</span>
+<h2 style="font-size:clamp(28px,4.6vw,50px)">Pergunte a quem<br><span style="color:var(--evt)">já trocou.</span></h2></div>
+<div class="deps">
+ <div class="dep rv"><span class="asp">&ldquo;</span>
+  <p>A gente vinha vendendo por planilha e maquininha. No primeiro encontro com o PAGE, o portão andou sem fila e no domingo eu já sabia quanto tinha entrado, sem ficar conferindo caixa.</p>
+  <div class="quem"><b>Filipe Maia</b><span>Gross Trucks</span></div></div>
+ <div class="dep rv"><span class="asp">&ldquo;</span>
+  <p>O que pesou pra gente foi ter gente da equipe no dia. Deu problema numa leitora e resolveram ali, sem eu ter que abrir chamado e esperar resposta de outro estado.</p>
+  <div class="quem"><b>Marina Prado</b><span>Arraiá da APAE</span></div></div>
+ <div class="dep rv"><span class="asp">&ldquo;</span>
+  <p>Estacionamento e consumo entraram na mesma venda do ingresso. Isso mudou a nossa margem, porque a gente parou de perder dinheiro na ficha e no troco.</p>
+  <div class="quem"><b>Cleber Antunes</b><span>Bocaina Park Trail</span></div></div>
+</div></div></section>
+
+<div class="fio"></div>
+<section class="sec sec-verde" id="calculadora"><div class="wrap"><div class="rv"><span class="olho" style="color:var(--evt)">Faça a conta</span><h2 style="font-size:clamp(28px,4.6vw,50px)">Quanto do seu evento<br><span style="color:var(--evt)">fica com você?</span></h2><p class="lead">Ajuste os números do seu próximo evento e veja a diferença entre a taxa que você paga hoje e a taxa do PAGE, e quanto do seu dinheiro já está disponível no dia do evento.</p></div><div class="calc"><div class="calc-p rv"><h3>Os números do seu evento</h3><div class="campo"><div class="campo-top"><label for="c-ing">Ingressos vendidos</label><output id="o-ing"></output></div><input type="range" id="c-ing" min="100" max="20000" step="100" value="1500" aria-label="Ingressos vendidos"><div class="lim"><span id="l1-ing"></span><span id="l2-ing"></span></div></div><div class="campo"><div class="campo-top"><label for="c-tic">Ticket médio</label><output id="o-tic"></output></div><input type="range" id="c-tic" min="20" max="500" step="5" value="80" aria-label="Ticket médio"><div class="lim"><span id="l1-tic"></span><span id="l2-tic"></span></div></div><div class="campo"><div class="campo-top"><label for="c-txh">Taxa que você paga hoje</label><output id="o-txh"></output></div><input type="range" id="c-txh" min="10" max="15" step="0.5" value="12" aria-label="Taxa que você paga hoje"><div class="lim"><span id="l1-txh"></span><span id="l2-txh"></span></div></div><div class="campo"><div class="campo-top"><label for="c-cre">Vendas no cartão de crédito</label><output id="o-cre"></output></div><input type="range" id="c-cre" min="0" max="100" step="5" value="60" aria-label="Vendas no cartão de crédito"><div class="lim"><span id="l1-cre"></span><span id="l2-cre"></span></div></div></div><div class="rv"><div class="res-big"><div class="rot">Você recebe a mais</div><div class="big" id="r-eco">R$ 0</div><div class="sub2" id="r-eq">—</div></div><div class="duo"><div class="cxr"><div class="t">Hoje</div><div class="l"><span>Receita bruta</span><b id="r-hb">—</b></div><div class="l"><span>Taxa retida</span><b id="r-ht">—</b></div><div class="l f"><span>Você recebe</span><b id="r-hl">—</b></div></div><div class="cxr on"><div class="t">Com o PAGE</div><div class="l"><span>Receita bruta</span><b id="r-pb">—</b></div><div class="l"><span>Taxa retida</span><b id="r-pt">—</b></div><div class="l f"><span>Você recebe</span><b id="r-pl">—</b></div></div></div><div class="rep"><h4>Quando o dinheiro chega</h4><div class="barra2"><div class="tp"><span>Com o PAGE, no dia do evento</span><b id="r-dia">—</b></div><div class="trilho2"><i id="r-fill"></i></div></div><div class="barra2 cz"><div class="tp"><span>Na maioria das plataformas, no dia</span><b>R$ 0</b></div><div class="trilho2"><i style="width:0"></i></div></div><p style="font-size:12.5px;color:var(--tx2);line-height:1.55;margin:0" id="r-det">—</p></div><a class="btn btn-p" href="#contato" style="margin-top:20px;width:100%">Quero a taxa do meu evento</a></div></div><p class="nota-c">Simulação sobre a <b style="color:var(--tx)">taxa de plataforma</b>. Não inclui a taxa de processamento de pagamento, que existe nos dois lados. A faixa de 10% a 15% é a praticada pelas plataformas nacionais. A taxa do PAGE parte de 8% e o valor final depende do porte e do formato do evento, sempre combinado antes de qualquer ingresso ser publicado. Prazos de repasse variam por plataforma.</p></div></section>
+<section class="sec" id="tabela"><div class="wrap">
+<div class="rv"><span class="olho" style="color:var(--evt)">Ponto a ponto</span>
+<h2 style="font-size:clamp(28px,4.6vw,50px)">Enquanto as grandes plataformas<br><span style="color:var(--evt)">tratam todo evento igual.</span></h2></div>
+<div class="tabx rv"><table>
+<thead><tr><th>Aspecto</th><th>Plataformas nacionais</th><th>PAGE Eventos</th></tr></thead>
+<tbody>
+<tr><td>Taxa</td><td>10% a 15%</td><td>a partir de 8%</td></tr>
+<tr><td>Repasse</td><td>dias depois do evento</td><td>Pix e débito na hora</td></tr>
+<tr><td>Implementação</td><td>1 a 5 dias</td><td>1 a 2 dias</td></tr>
+<tr><td>Suporte no evento</td><td>remoto</td><td>presencial, em contrato</td></tr>
+<tr><td>Canal de atendimento</td><td>abertura de chamado</td><td>WhatsApp direto</td></tr>
+<tr><td>Módulo de bar e alimentação</td><td>não tem</td><td>incluso</td></tr>
+<tr><td>Estacionamento</td><td>não tem</td><td>integrado ao ingresso</td></tr>
+<tr><td>Exclusividade</td><td>contrato de amarração</td><td>sem exclusividade</td></tr>
+</tbody></table></div>
+<p class="fonte" style="margin-top:18px;font-size:12px;color:var(--tx3)">Comparativo de categoria, elaborado a partir das condições publicadas pelas plataformas nacionais. A taxa final do PAGE depende do porte e do formato do evento.</p>
+</div></section>
+
+<section class="sec" id="como" style="background:var(--bg2)"><div class="wrap"><div class="rv" style="text-align:center"><span class="olho" style="color:var(--evt)">Como começa</span><h2 style="font-size:clamp(28px,4.6vw,50px)">Simples. Rápido.<br><span style="color:var(--evt)">Sem complicação.</span></h2><div class="abas" role="tablist"><button type="button" class="on" data-t="self">Autoatendimento</button><button type="button" data-t="big">Eventos maiores</button></div><p class="lead" id="abaTxt" style="margin-inline:auto">Em poucos minutos o seu evento está online vendendo ingresso.</p></div><div class="passos trilha on" data-t="self"><div class="passo rv"><div class="num2">01</div><h3>Cadastro e configuração</h3><p>Você cria a conta, cadastra o evento e configura tipos de ingresso, lotes e cupons.</p><span class="t">~10 minutos</span></div><div class="passo rv"><div class="num2">02</div><h3>Personalização e testes</h3><p>Personaliza a página, testa o checkout de ponta a ponta e publica o link de venda.</p><span class="t">~10 minutos</span></div><div class="passo rv"><div class="num2">03</div><h3>Dia do evento</h3><p>Tudo funciona, e a nossa equipe está lá com você se precisar.</p><span class="t">Evento completo</span></div></div><div class="passos trilha" data-t="big"><div class="passo rv"><div class="num2">01</div><h3>Reunião de início</h3><p>Entendemos o seu evento, os pontos de acesso, o formato de venda e as regras de repasse.</p><span class="t">Presencial ou online</span></div><div class="passo rv"><div class="num2">02</div><h3>Configuração e treinamento</h3><p>Configuramos tudo, você testa, ajustamos junto e treinamos a sua equipe de portaria e bar.</p><span class="t">Com a nossa equipe</span></div><div class="passo rv"><div class="num2">03</div><h3>Operação assistida</h3><p>Chegamos antes da abertura, montamos a portaria e acompanhamos até o fechamento do caixa.</p><span class="t">No local</span></div></div></div></section>
+
+<section class="sec" id="presenca"><div class="wrap"><div class="rv"><span class="olho" style="color:var(--evt)">Onde já operamos</span><h2 style="font-size:clamp(28px,4.6vw,50px)">Uma plataforma nacional,<br><span style="color:var(--evt)">com gente no chão do evento.</span></h2><p class="lead">O sistema é online e atende produtor de qualquer lugar do Brasil. O que nos diferencia é a operação presencial: hoje temos equipe fixa em Minas Gerais e vamos ao seu evento, e essa estrutura cresce junto com a demanda de cada nova praça.</p></div><div class="pres"><div class="mapa rv"><svg viewBox="0 0 300 320" role="img" aria-label="Brasil com Minas Gerais destacado">
+<path class="uf" d="M86 34l30-12 34 8 26 22 18 34-6 26 14 20-8 26 10 22-16 18 4 24-22 16-8 26-28 8-26-14-18-26 6-24-16-18 8-26-14-22 12-24-6-26 26-18z"/>
+<path class="uf on" d="M150 150l30-8 24 10 10 20-6 20-24 14-28-4-18-16 2-22z"/>
+<circle class="pin grande" cx="168" cy="176" r="5"/>
+<circle class="pin" cx="152" cy="182" r="3"/><circle class="pin" cx="184" cy="166" r="3"/>
+</svg><p style="margin-top:16px;font-size:12px;color:var(--tx3);text-align:center">Base operacional em Minas Gerais</p></div><div class="rv"><h3 style="font-size:19px">Cidades onde já rodamos eventos</h3><div class="cidades"><span class="cid base"><i></i>Araxá</span><span class="cid base"><i></i>Uberaba</span><span class="cid"><i></i>Uberlândia</span><span class="cid"><i></i>Patos de Minas</span><span class="cid"><i></i>Patrocínio</span><span class="cid"><i></i>São Roque de Minas</span><span class="cid"><i></i>Delfinópolis</span><span class="cid"><i></i>Ibiá</span></div><div class="trilhos" style="grid-template-columns:1fr;margin-top:28px"><div class="trilho" style="--cor:var(--evt)"><i><svg viewBox="0 0 24 24" style="stroke:var(--evt);fill:none;stroke-width:1.9;stroke-linecap:round" aria-hidden="true"><path d="M20 10c0 5-8 11.5-8 11.5S4 15 4 10a8 8 0 1116 0"/><circle cx="12" cy="10" r="3"/></svg></i><div><b>Plataforma sem fronteira</b><span>Venda de ingresso, check-in e relatórios funcionam em qualquer cidade do país.</span></div></div><div class="trilho" style="--cor:var(--evt)"><i><svg viewBox="0 0 24 24" style="stroke:var(--evt);fill:none;stroke-width:1.9;stroke-linecap:round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 20c.6-3.5 2.9-5.5 5.5-5.5s4.9 2 5.5 5.5M15.5 20c.3-2.2 1.3-3.8 2.8-3.8 1.4 0 2.4 1.3 2.7 3.3"/></svg></i><div><b>Equipe presencial onde já operamos</b><span>Nas praças com base instalada, a nossa equipe vai ao evento. Fora delas, combinamos a operação caso a caso.</span></div></div></div></div></div></div></section>
+<section class="sec" id="faq" style="background:var(--bg2)"><div class="wrap">
+<div class="rv"><span class="olho" style="color:var(--evt)">Dúvidas</span>
+<h2 style="font-size:clamp(28px,4.6vw,50px)">Perguntas que<br><span style="color:var(--evt)">todo produtor faz.</span></h2></div>
+<div class="faq2">
+ <div class="q rv"><button type="button">Qual é a taxa e como ela funciona?</button><div class="a"><p>A taxa parte de 8% por ingresso vendido e é definida pelo porte e pelo formato do evento. Ela é combinada com você antes de qualquer ingresso ser publicado, e você decide se ela entra no preço do ingresso ou fica por sua conta.</p></div></div>
+ <div class="q rv"><button type="button">Quando eu recebo o dinheiro das vendas?</button><div class="a"><p>Vendas no Pix e no débito têm resgate na hora. No crédito, 50% é antecipado e o restante entra em D+2. O dinheiro do seu evento não fica parado esperando o evento acabar.</p></div></div>
+ <div class="q rv"><button type="button">E se a internet cair no dia do evento?</button><div class="a"><p>A validação de ingresso continua funcionando e sincroniza assim que a conexão volta. A nossa equipe está no local justamente para conduzir esse tipo de situação sem parar a portaria.</p></div></div>
+ <div class="q rv"><button type="button">Quem fica no evento no dia?</button><div class="a"><p>Uma equipe do PAGE. Ela chega antes da abertura, monta a portaria, testa os leitores e acompanha a operação. Isso é entrega contratada, não cortesia.</p></div></div>
+ <div class="q rv"><button type="button">Dá para vender ingresso na portaria também?</button><div class="a"><p>Sim. A venda antecipada pelo site e a venda no local ficam no mesmo sistema e no mesmo relatório, então o seu caixa fecha sozinho no fim da noite.</p></div></div>
+ <div class="q rv"><button type="button">Preciso ter um evento grande para usar a plataforma?</button><div class="a"><p>Não. Atendemos desde festa de bairro e prova de trilha até etapa internacional. O que muda é o tamanho da equipe que vai com você, não o acesso ao sistema.</p></div></div>
+ <div class="q rv"><button type="button">Existe contrato de exclusividade?</button><div class="a"><p>Não. Não há exclusividade nem amarração de fornecedor. Você pode testar a plataforma no próximo evento e decidir depois.</p></div></div>
+</div></div></section>
+
+<section class="fim sec" id="contato"><div class="blob b1" style="opacity:.3;background:radial-gradient(circle,rgba(30,215,96,.25),transparent 65%)"></div><div class="wrap rv">
+<span class="olho" style="color:var(--evt)">Fale com a gente</span>
+<h2>Quanto custa levar isso<br>pro <span style="color:var(--evt)">seu próximo evento?</span></h2>
+<p class="lead">A taxa é definida pelo porte e formato do evento. Conte o seu que a gente responde com o número, sem compromisso.</p>
+<div class="ctas" style="margin-top:36px">
+ <a class="btn btn-p" href="https://wa.me/5534998093337" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+ <a class="btn btn-o" href="https://pageeventos.com.br/" target="_blank" rel="noopener">Conhecer a plataforma</a>
+</div>
+<p style="margin-top:22px;font-size:13.5px;color:var(--tx3)">Fixo (34) 3612-4303 · Celular (34) 99809-3337</p>
+</div></section><footer class="ft"><div class="wrap"><div class="grid">
+ <div><a class="marca" href="/" aria-label="Grupo PAGE"><svg viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  
+  
+  <g id="Camada_1-4" data-name="Camada 1">
+    <g>
+      <circle fill="#F7F7F7" cx="453.51" cy="240.88" r="10.95"/>
+      <path fill="#F7F7F7" d="M35.54,266.85s22.52-57.71,31.71-81.68c8.74-22.78,11.35-43.16,39-49.24,15.07-3.31,57.28-3.37,73.22-1.71,16.74,1.75,32.55,16.87,34.02,33.79,3.01,34.66-22.97,79.39-60.28,82.7-26.43,2.34-36.53-16.01-46.51-36.8,8.81-.05,38.76,1.93,49.38-4.08,13.15-7.45,19.78-24.85,22.19-38.91-10.86.17-21.71-.09-32.25,0-16.27.13-29.28-1.17-36.96,15.22-8.61,18.38-18.8,63.21-33.48,74.44-3.13,2.4-7.62,6.26-16.94,6.26h-23.1Z"/>
+      <path fill="#F7F7F7" d="M223.58,251.83h-11.15c-3.65,0-6.16-3.67-4.83-7.08l27.55-70.53c.78-1.99,2.7-3.3,4.83-3.3h15.29c2.14,0,4.06,1.31,4.83,3.3l27.51,70.53c1.33,3.4-1.18,7.07-4.83,7.07h-11.15c-2.18,0-4.13-1.37-4.88-3.42l-2.75-7.57c-.75-2.05-2.69-3.42-4.88-3.42h-23.04c-2.18,0-4.13,1.37-4.88,3.42l-2.75,7.57c-.75,2.05-2.69,3.42-4.88,3.42ZM241.03,218.82h13.2c.87,0,1.47-.86,1.18-1.68l-6.62-18.16c-.4-1.1-1.96-1.1-2.35,0l-6.58,18.16c-.3.82.31,1.68,1.18,1.68Z"/>
+      <path fill="#F7F7F7" d="M350.33,191.69c-1.71,1.71-4.37,1.97-6.38.64-1.13-.74-2.37-1.38-3.71-1.91-2.7-1.07-5.6-1.61-8.71-1.61s-5.73.51-8.17,1.53c-2.44,1.02-4.53,2.5-6.28,4.43-1.75,1.94-3.1,4.25-4.05,6.95-.95,2.7-1.43,5.74-1.43,9.13s.5,6.6,1.5,9.44c1,2.84,2.44,5.26,4.3,7.29,1.87,2.02,4.09,3.59,6.66,4.69,2.57,1.11,5.44,1.66,8.58,1.66,2.35,0,4.49-.31,6.43-.93,1.94-.62,3.65-1.54,5.13-2.75,1.48-1.21,2.75-2.7,3.79-4.49l1.75-3.01c.79-1.37-.19-3.08-1.77-3.08h-10.96c-2.9,0-5.25-2.35-5.25-5.25v-5.06c0-2.9,2.35-5.25,5.25-5.25h26.53c2.75,0,5.04,2.12,5.24,4.87l.2,2.7c.01.17.02.34.02.52-.02,5.81-.92,11.13-2.67,15.96-1.78,4.89-4.31,9.1-7.6,12.63-3.29,3.53-7.2,6.25-11.75,8.17-4.55,1.92-9.6,2.88-15.17,2.88s-11.21-1.03-16.21-3.09c-5-2.06-9.37-4.93-13.12-8.61-3.75-3.68-6.67-7.99-8.76-12.94-2.09-4.94-3.14-10.28-3.14-16.03s1.02-10.94,3.06-15.82c2.04-4.88,4.89-9.14,8.56-12.81,3.66-3.66,7.94-6.52,12.84-8.56,4.89-2.04,10.19-3.06,15.9-3.06,5.36,0,10.58.93,15.66,2.8,3,1.1,5.83,2.49,8.47,4.15,2.85,1.79,3.27,5.79.89,8.18l-5.65,5.65Z"/>
+      <path fill="#F7F7F7" d="M378.17,246.6v-70.48c0-2.88,2.34-5.22,5.22-5.22h43.51c2.88,0,5.22,2.34,5.22,5.22v8.17c0,2.88-2.34,5.22-5.22,5.22h-23.2c-2.3,0-4.16,1.86-4.16,4.16v4.19c0,2.3,1.86,4.16,4.16,4.16h21.04c2.88,0,5.22,2.34,5.22,5.22v8.17c0,2.88-2.34,5.22-5.22,5.22h-21.04c-2.3,0-4.16,1.86-4.16,4.16v4.24c0,2.3,1.86,4.16,4.16,4.16h23.19c2.88,0,5.23,2.34,5.23,5.22v8.17c0,2.88-2.34,5.22-5.23,5.22h-43.5c-2.88,0-5.22-2.34-5.22-5.22Z"/>
+    </g>
+  </g>
+</svg></a>
+  <p style="margin-top:16px;max-width:34ch">O sistema operacional das cidades. Tecnologia própria, feita no Brasil, para cidades do Brasil inteiro.</p></div>
+ <div><h4>Soluções</h4><a href="/page-city/">PAGE City</a><a href="/page-eventos/" aria-current="page">PAGE Eventos</a><a href="/page-servicos/">PAGE Serviços</a><a class="sub-f" href="/page-servicos-profissionais/">Para profissionais</a><a class="sub-f" href="/page-servicos-usuarios/">Para quem contrata</a><a href="/page-move/">PAGE Move</a></div>
+ <div><h4>Grupo</h4>
+  <a href="/#quem-somos">Quem somos</a><a href="/#parceiro">Seja um parceiro</a><a href="#contato">Contato</a></div>
+ <div><h4>Social</h4>
+  <a href="https://www.instagram.com/page.eventos/" target="_blank" rel="noopener">Instagram</a>
+  <a href="https://www.linkedin.com/company/page-app-br/" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="https://wa.me/5534998093337" target="_blank" rel="noopener">WhatsApp</a></div>
+</div>
+<div class="base">
+ <span>DIAS DESENVOLVIMENTO DE SOLUCOES E SOFTWARES LTDA · CNPJ 53.710.050/0001-29</span>
+ <span>R. Dom José Gáspar, 130 — Centro, Araxá - MG, 38183-188, Brasil</span>
+ <span>© 2026 Grupo PAGE. Todos os direitos reservados.</span>
+</div></div></footer>
+</main>
+<script>(function(){function initPAGE(){try{
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+addEventListener('scroll',()=>$('.hdr').classList.toggle('on',scrollY>30));
+/* dropdown */
+const drop=$('.drop');
+drop.querySelector('button').addEventListener('click',e=>{e.stopPropagation();drop.classList.toggle('open')});
+document.addEventListener('click',()=>drop.classList.remove('open'));
+/* mobile */
+$('.burg').addEventListener('click',()=>$('.mnav').classList.toggle('open'));
+$$('.mnav a').forEach(a=>a.addEventListener('click',()=>$('.mnav').classList.remove('open')));
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+$$('.rv').forEach(el=>io.observe(el));
+/* ticker do hero — DADO FICTÍCIO (troca: base + incremento) */
+/* ticker determinístico: cresce com o relógio, entre visitas e ao vivo (DADO FICTÍCIO: base+taxa) */
+const tv=$('#tick-val');
+function tickVal(){const s=(Date.now()-Date.UTC(2026,0,1))/1000;return Math.floor(1180000+s*0.42);}
+function tick(){tv.textContent=tickVal().toLocaleString('pt-BR');}
+if(tv){tick(); if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(tick,2000);}
+/* contadores dos números — DADOS FICTÍCIOS */
+function conta(el){
+ const fim=parseFloat(el.dataset.n),suf=el.dataset.s||'',dur=1400,t0=performance.now();
+ function passo(t){const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);
+  el.textContent=Math.round(fim*e).toLocaleString('pt-BR')+suf;
+  if(p<1)requestAnimationFrame(passo);}
+ requestAnimationFrame(passo);
+}
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){conta(e.target);io2.unobserve(e.target)}}),{threshold:.5});
+$$('.num b[data-n]').forEach(el=>io2.observe(el));
+/* parallax leve dos apps */
+const palco=$('.palco');
+if(palco&&matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+ palco.addEventListener('mousemove',e=>{
+  const r=palco.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  $$('.app',palco).forEach((a,i)=>{const f=(i+1)*5;
+   if(a.matches(':hover')){a.style.transform=a.dataset.rot+' scale(1.06)';return;}
+   a.style.transform=a.dataset.rot+` translate(${x*f}px,${y*f}px)`;});
+ });
+ $$('.app',palco).forEach(a=>{const m=a.getAttribute('style')||'';const rot=(m.match(/rotate\([^)]+\)/)||[''])[0];a.dataset.rot=`rotate(${rot.replace(/rotate\(|\)/g,'')||'0deg'})`;});
+}
+
+/* ===== V2 · engenharia ===== */
+const REDUZ=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* rede de nós no hero */
+(function(){
+ const cv=document.getElementById('net'); if(!cv||REDUZ) return;
+ const ctx=cv.getContext('2d'); let W,Hh,pts=[];
+ const hero=cv.parentElement;
+ function dim(){W=cv.width=hero.clientWidth;Hh=cv.height=hero.clientHeight;
+  const n=Math.min(70,Math.floor(W/22));
+  pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*Hh,
+   vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}));}
+ dim(); addEventListener('resize',dim);
+ (function anim(){
+  ctx.clearRect(0,0,W,Hh);
+  for(const p of pts){p.x+=p.vx;p.y+=p.vy;
+   if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>Hh)p.vy*=-1;}
+  for(let i=0;i<pts.length;i++){
+   const a=pts[i];
+   for(let j=i+1;j<pts.length;j++){
+    const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
+    if(d<16000){const o=(1-d/16000)*.34;
+     ctx.strokeStyle=`rgba(174,182,232,${o*.5})`;ctx.lineWidth=1;
+     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+   ctx.fillStyle='rgba(139,127,232,.7)';
+   ctx.beginPath();ctx.arc(a.x,a.y,1.4,0,7);ctx.fill();}
+  requestAnimationFrame(anim);
+ })();
+})();
+
+/* manifesto palavra a palavra */
+(function(){
+ const m=document.getElementById('mani'); if(!m) return;
+ m.innerHTML=m.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');
+ const ws=m.querySelectorAll('.w');
+ new IntersectionObserver((es,ob)=>{es.forEach(e=>{if(e.isIntersecting){
+  m.classList.add('in');
+  ws.forEach((x,i)=>x.style.transitionDelay=(i*45)+'ms');
+  ob.unobserve(m);}})},{threshold:.5}).observe(m);
+})();
+
+/* terminal digitando em loop */
+(function(){
+ const t=document.getElementById('term'); if(!t) return;
+ const ROTEIRO=[
+  ['p','$ page deploy --producao'],
+  ['n','  compilando plataformas...'],
+  ['ok','  ✓ page-eventos   check-in · pagamentos · cashless'],
+  ['ok','  ✓ page-servicos  agenda · escrow · split'],
+  ['ok','  ✓ page-move      corridas · entregas · mapas'],
+  ['ok','  ✓ page-city      modais · dados · cidadão'],
+  ['hi','  → 4 plataformas no ar · build 2.4s'],
+  ['cm','  # tecnologia própria, escrita em Araxá-MG'],
+  ['p','$ git log --oneline'],
+  ['mv','  f3a91c feat(move): fila de corridas em tempo real'],
+  ['n','  7be204 feat(city): painel unificado de modais'],
+  ['n','  c15d88 perf(eventos): leitura de QR 2x mais rapida'],
+  ['n','  a90e37 feat(servicos): reoferta de horarios vagos'],
+ ];
+ if(REDUZ){t.innerHTML=ROTEIRO.map(([c,l])=>`<span class="lnn ${c}">${l}</span>`).join('');return;}
+ let li=0,ch=0,out=[];
+ function passo(){
+  if(li>=ROTEIRO.length){setTimeout(()=>{li=0;ch=0;out=[];passo()},5200);return;}
+  const [cls,txt]=ROTEIRO[li];
+  ch++;
+  const feitas=out.join('');
+  const atual=`<span class="lnn ${cls}">${txt.slice(0,ch)}<span class="cur"></span></span>`;
+  t.innerHTML=feitas+atual;
+  if(ch>=txt.length){out.push(`<span class="lnn ${cls}">${txt}</span>`);li++;ch=0;
+   setTimeout(passo,txt.startsWith('$')?520:130);}
+  else setTimeout(passo,txt.startsWith('$')?38:10);
+ }
+ passo();
+ setTimeout(function(){if(t.textContent.length<5){li=0;ch=0;out=[];passo();}},1600);
+})();
+
+/* faixa de commits */
+(function(){
+ const f=document.getElementById('fita2'); if(!f) return;
+ const C=['<b>deploy</b> page-eventos v3.2 · producao','<b>merge</b> feat/cashless-offline',
+  '<b>deploy</b> page-move v1.8 · homologacao','<b>merge</b> feat/split-pagamentos',
+  '<b>test</b> 412 casos · 100% verde','<b>deploy</b> page-servicos v2.5 · producao',
+  '<b>merge</b> feat/painel-modais','<b>build</b> apps iOS + Android · ok'];
+ f.innerHTML=C.concat(C).map(x=>`<span>${x}</span>`).join('');
+})();
+
+/* pulsos viajando nas linhas do ecossistema */
+(function(){
+ if(REDUZ) return;
+ const svg=document.querySelector('.eco-l'); if(!svg) return;
+ const alvos=[[10,9],[90,9],[10,53],[90,53]];
+ const NS='http://www.w3.org/2000/svg';
+ const ps=alvos.map((a,i)=>{const c=document.createElementNS(NS,'circle');
+  c.setAttribute('r','1.1');svg.appendChild(c);return {c,a,f:.25*i};});
+ (function anim(ts){
+  const t=(ts||0)/2600;
+  for(const p of ps){
+   const k=((t+p.f)%1);
+   const kk=k<.5?k*2:(1-k)*2; /* vai e volta */
+   p.c.setAttribute('cx',50+(p.a[0]-50)*kk);
+   p.c.setAttribute('cy',31+(p.a[1]-31)*kk);
+  }
+  requestAnimationFrame(anim);
+ })();
+})();
+
+
+/* ===== V2-02 · cursor tecnológico ===== */
+(function(){
+ if(!matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) return;
+ const dot=document.createElement('div');dot.className='cdot';
+ const ring=document.createElement('div');ring.className='cring';
+ document.body.append(ring,dot);
+ let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+ addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;
+  dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;});
+ (function loop(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;
+  ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;requestAnimationFrame(loop);})();
+ const liga=()=>document.querySelectorAll('a,button,.app,.prod,.pub,.trilho,.cap').forEach(el=>{
+  if(el.dataset.cur)return;el.dataset.cur=1;
+  el.addEventListener('mouseenter',()=>ring.classList.add('grow'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('grow'));});
+ liga();
+})();
+
+
+/* ===== V2-08 · métricas dos cards derivadas do relógio =====
+   DADOS FICTÍCIOS: cada valor é base + taxa × tempo (determinístico).
+   Cresce entre visitas e ao vivo, sem depender de armazenamento. */
+(function(){
+ const $id=i=>document.getElementById(i);
+ if(!$id('m-ev-chk')) return;
+ const fmt=n=>Math.floor(n).toLocaleString('pt-BR');
+ const mil=n=>n>=1000?(n/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mil':fmt(n);
+ function calc(){
+  const ag=new Date();
+  const sDia=ag.getHours()*3600+ag.getMinutes()*60+ag.getSeconds();
+  const sEp=(Date.now()-Date.UTC(2026,0,1))/1000;
+  const meses=sEp/2592000;
+  /* curva de atividade do dia (madrugada calma, pico à tarde/noite) */
+  const w=Math.max(.12,Math.sin(Math.PI*Math.min(1,Math.max(0,(sDia-21600)/64800))));
+  /* semente do dia: cada dia tem um "movimento" próprio (±8%) */
+  const dia=Math.floor(sEp/86400), sd=Math.sin(dia*127.1)*43758.5453;
+  const varDia=.92+.16*(sd-Math.floor(sd));
+  const ef=sDia*(.55+.45*w)*varDia; /* segundos "efetivos" */
+  /* EVENTOS */
+  const chk=120+ef*.030;
+  $id('m-ev-chk').textContent=fmt(chk);
+  $id('m-ev-vnd').textContent='R$ '+mil(chk*26.3);
+  $id('m-ev-fila').textContent=Math.round(10+3*Math.sin(sEp/47)+1.5*Math.sin(sEp/13))+' s';
+  /* MOVE (flutuantes, com pico por horário) */
+  const corr=Math.round(58+96*w+9*Math.sin(sEp/37));
+  $id('m-mv-corr').textContent=fmt(corr);
+  $id('m-mv-cheg').textContent=Math.round(4+2.5*Math.abs(Math.sin(sEp/97)))+' min';
+  $id('m-mv-onl').textContent=fmt(Math.round(corr*1.66+5*Math.sin(sEp/53)));
+  /* SERVIÇOS */
+  const cons=22+ef*.0031;
+  $id('m-sv-cons').textContent=fmt(cons);
+  $id('m-sv-rep').textContent='R$ '+mil(cons*176);
+  $id('m-sv-ocup').textContent=Math.round(70+16*w)+'%';
+  /* CITY */
+  $id('m-ct-desl').textContent=mil(900+ef*.225);
+  $id('m-ct-rec').textContent='−'+Math.min(45,Math.round(33+meses*.6))+'%';
+ }
+ calc();
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(calc,2500);
+})();
+
+
+
+
+/* abas do onboarding */
+(function(){
+ var bs=[].slice.call(document.querySelectorAll('.abas button'));
+ if(!bs.length) return;
+ var txt=document.getElementById('abaTxt');
+ var frases={self:'Em poucos minutos o seu evento está online vendendo ingresso.',
+             big:'Para eventos maiores, a gente senta com você e conduz cada etapa junto.'};
+ bs.forEach(function(b){
+  b.addEventListener('click',function(){
+   bs.forEach(function(o){o.classList.remove('on')});
+   b.classList.add('on');
+   var t=b.dataset.t;
+   document.querySelectorAll('.trilha').forEach(function(tr){tr.classList.toggle('on',tr.dataset.t===t)});
+   if(txt)txt.textContent=frases[t];
+   document.querySelectorAll('.trilha.on .rv').forEach(function(el){el.classList.add('in')});
+  });
+ });
+})();
+
+/* calculadora do produtor */
+(function(){
+ var g=function(i){return document.getElementById(i)};
+ if(!g('c-ing')) return;
+ var TAXA=8;
+ var brl=function(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(Math.max(0,Math.round(v)))};
+ var num=function(v){return new Intl.NumberFormat('pt-BR').format(Math.round(v))};
+ var CS=[['ing','int'],['tic','brl'],['txh','pct'],['cre','pct']];
+ var fmt=function(t,v){return t==='brl'?brl(v):t==='pct'?v.toLocaleString('pt-BR')+'%':num(v)};
+ CS.forEach(function(c){
+  var el=g('c-'+c[0]);
+  g('l1-'+c[0]).textContent=fmt(c[1],parseFloat(el.min));
+  g('l2-'+c[0]).textContent=fmt(c[1],parseFloat(el.max));
+  el.addEventListener('input',calc);
+ });
+ function calc(){
+  var v={};
+  CS.forEach(function(c){v[c[0]]=parseFloat(g('c-'+c[0]).value);g('o-'+c[0]).textContent=fmt(c[1],v[c[0]])});
+  var bruta=v.ing*v.tic,
+      rh=bruta*(v.txh/100), rp=bruta*(TAXA/100),
+      lp=bruta-rp, eco=rh-rp,
+      lpi=v.tic*(1-TAXA/100),
+      sc=v.cre/100, dia=lp*(1-sc+sc*0.5);
+  g('r-eco').textContent=brl(eco);
+  g('r-eq').textContent='O mesmo que vender '+num(lpi>0?eco/lpi:0)+' ingressos a mais.';
+  g('r-hb').textContent=brl(bruta); g('r-pb').textContent=brl(bruta);
+  g('r-ht').textContent='− '+brl(rh); g('r-pt').textContent='− '+brl(rp);
+  g('r-hl').textContent=brl(bruta-rh); g('r-pl').textContent=brl(lp);
+  g('r-dia').textContent=brl(dia);
+  g('r-fill').style.width=(lp>0?dia/lp*100:0)+'%';
+  g('r-det').textContent='Pix e débito caem na hora. No crédito, 50% é antecipado e o restante entra em D+2, '
+   +'ou seja, '+brl(lp-dia)+' nos dois dias seguintes.';
+ }
+ calc();
+})();
+
+/* acordeão do FAQ */
+(function(){
+ var qs=[].slice.call(document.querySelectorAll('.faq2 .q'));
+ qs.forEach(function(it){
+  var b=it.querySelector('button'),c=it.querySelector('.a');
+  b.addEventListener('click',function(){
+   var ab=it.classList.contains('open');
+   qs.forEach(function(o){o.classList.remove('open');o.querySelector('.a').style.maxHeight='0px'});
+   if(!ab){it.classList.add('open');c.style.maxHeight=c.scrollHeight+'px'}
+  });
+ });
+ addEventListener('resize',function(){
+  document.querySelectorAll('.faq2 .q.open .a').forEach(function(c){c.style.maxHeight=c.scrollHeight+'px'})
+ });
+})();
+
+/* ===== V2-09 · vigias de animação =====
+   Se um plugin do WordPress ou o navegador do celular travar as animações CSS,
+   os vigias detectam (o transform não muda) e assumem a animação via JS. */
+setTimeout(function(){
+ try{
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  document.querySelectorAll('.fita, .commits .fita2').forEach(function(el){
+   var t0=getComputedStyle(el).transform;
+   setTimeout(function(){
+    var t1=getComputedStyle(el).transform;
+    if(t0!==t1) return;
+    el.style.animation='none';
+    var x=0;
+    (function anda(){
+     var meia=el.scrollWidth/2||1;
+     x=(x+.55)%meia;
+     el.style.transform='translate3d(-'+x+'px,0,0)';
+     requestAnimationFrame(anda);
+    })();
+   },700);
+  });
+ }catch(e){}
+},900);
+addEventListener('orientationchange',function(){
+ setTimeout(function(){dispatchEvent(new Event('resize'))},350);
+});
+
+}catch(e){console.warn('PAGE init:',e)}}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initPAGE)}
+else{initPAGE()}
+})();
+</script></body></html>
