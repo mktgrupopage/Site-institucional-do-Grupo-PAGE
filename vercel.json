@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/cidades/:city([a-z-]+)", "destination": "/cidades/:city/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/cidades/:path*", "destination": "https://pagecity-cidades-lp.pages.dev/:path*" }
+  ]
+}
