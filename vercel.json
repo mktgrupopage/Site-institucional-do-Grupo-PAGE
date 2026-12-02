@@ -1,9 +1,12 @@
 {
   "redirects": [
-    { "source": "/cidades/:city([a-z-]+)", "destination": "/cidades/:city/", "permanent": false }
+    { "source": "/cidades/:city([a-z-]+)", "destination": "/cidades/:city/", "permanent": false },
+    { "source": "/prefeitura/:city([a-z-]+)", "destination": "/prefeitura/:city/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/cidades/:city([a-z-]+)/", "destination": "https://pagecity-cidades-lp.pages.dev/:city/" },
-    { "source": "/cidades/:path*", "destination": "https://pagecity-cidades-lp.pages.dev/:path*" }
+    { "source": "/cidades/:path*", "destination": "https://pagecity-cidades-lp.pages.dev/:path*" },
+    { "source": "/prefeitura/:city([a-z-]+)/", "destination": "https://pagecity-cidades-lp.pages.dev/prefeitura/:city/" },
+    { "source": "/prefeitura/:path*", "destination": "https://pagecity-cidades-lp.pages.dev/prefeitura/:path*" }
   ]
 }
